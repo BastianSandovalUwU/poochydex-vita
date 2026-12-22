@@ -15,18 +15,6 @@ struct Response {
    bool isSuccessful() const;
 };
 
-// Only for the network test, to compare both.
-enum class CertificateSource {
-   File,
-   Memory,
-};
-
-// Only for the network test. Zero when the connection was already open.
-struct ConnectionTime {
-   int tcpMilliseconds = 0;
-   int tlsMilliseconds = 0;
-};
-
 bool initialize();
 void shutdown();
 void requestAbort();
@@ -35,15 +23,13 @@ void requestAbort();
 // the TLS handshake. Each worker thread needs its own client.
 class Client {
 public:
-   explicit Client(CertificateSource certificateSource = CertificateSource::File);
+   Client();
    ~Client();
    Client(const Client &) = delete;
    Client &operator=(const Client &) = delete;
 
    // Blocking: call only from a worker thread, never from the main loop.
    Response get(const std::string &url);
-
-   ConnectionTime lastConnectionTime() const;
 
 private:
    CURL *curl;

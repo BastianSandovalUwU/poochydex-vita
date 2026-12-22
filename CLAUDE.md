@@ -13,7 +13,7 @@ Native PS Vita port of Poochydex, with the design of the Wii U version (Poochyde
   cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake
   cmake --build build -j 8
   ```
-  Output: `build/poochydex_vita.vpk`. The user tests it on a real PS Vita.
+  Output: `build/poochydex_vita.vpk`. The user tests it in Vita3K for now, and later on a real PS Vita: do not write down anything as checked on the console until the user says so.
 - Try it before in Vita3K: `/Applications/Vita3K.app/Contents/MacOS/Vita3K --frontend sdl build/poochydex_vita.vpk`. The files of the app are in `~/Library/Application Support/Vita3K/Vita3K/fs/ux0/data/poochydex/`. It only closes with `kill -9`.
 - Work in stages: analyze, propose a plan, agree on where to start, and only then write code.
 - The user handles git: do not commit, push, or switch branches.
@@ -23,7 +23,12 @@ Native PS Vita port of Poochydex, with the design of the Wii U version (Poochyde
 
 ## Shared code
 
-The files shared with Poochydex U keep the same names and folders, so that a fix can be copied between both. Do not rename or move them. The differences belong in the files of the platform, listed in `PLAN.md`.
+The files shared with Poochydex U keep the same names and folders, so that a fix can be copied between both. Do not rename or move them. All of `api/` and most of `ui/` are identical: before changing one of those, think whether the change belongs in both repositories. In them, "the SD card" is the memory card.
+
+These are different on purpose:
+
+- **Platform:** `main.cpp`, `gfx/renderer`, `input/gamepad`, `net/http`, `net/network`, `platform/`, and `cache/sd_cache`. `net/host_addresses` and `platform/{inet_pton,memory}.cpp` only exist here.
+- **Without the TV and the other controllers:** `ui/app`, `ui/settings`, `ui/list_screen`, `ui/detail_screen`, `ui/touch_buttons`, `input/actions.h`, `localization/language.h`, and the names of the buttons in `localization/texts.h`.
 
 ## Code rules
 
@@ -39,6 +44,8 @@ The same as in Poochydex U:
 
 ## Platform rules
 
+- **The screens are drawn in 1280x720,** and `gfx::Renderer` reduces them to 960x540. Only the renderer knows the pixels of the console: it prepares the texts with them, so that they stay sharp. The touch panel uses `gfx::positionOfPixel`.
+- **A button can have two actions** (`input/gamepad.cpp`) only when no screen uses both.
 - **Never block the main loop.** Network, files, and image decoding run on worker threads. Only the main thread draws and creates textures.
 - **Do not remove `_pthread_stack_default_user`** (`source/platform/memory.cpp`): without it the threads get a minimal stack, too small for TLS and the image decoders.
 - **Do not remove `source/platform/inet_pton.cpp`:** without it, libcurl can take the names of the hosts for addresses, and every HTTPS request fails (seen in Vita3K).

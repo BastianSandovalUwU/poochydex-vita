@@ -78,22 +78,56 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 	SceNetCtl_stub
 	SceSysmodule_stub
 	SceCtrl_stub
-	ScePower_stub
+	SceTouch_stub
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE source)
 
 target_sources(${PROJECT_NAME} PRIVATE
 	source/main.cpp
+	source/api/detail_loader.cpp
+	source/api/evolution_loader.cpp
+	source/api/fetch.cpp
 	source/api/json.cpp
+	source/api/known_forms.cpp
+	source/api/pokeapi.cpp
+	source/api/pokemon_catalog.cpp
+	source/api/pokemon_detail.cpp
+	source/api/poochydex_api.cpp
+	source/cache/sd_cache.cpp
+	source/gfx/renderer.cpp
+	source/gfx/shapes.cpp
+	source/gfx/texture_loader.cpp
+	source/input/gamepad.cpp
+	source/input/touch_screen.cpp
+	source/localization/names.cpp
 	source/net/host_addresses.cpp
 	source/net/http.cpp
 	source/net/network.cpp
-	source/network_test/log_screen.cpp
-	source/network_test/network_test.cpp
 	source/platform/inet_pton.cpp
 	source/platform/memory.cpp
 	source/platform/worker_thread.cpp
+	source/ui/app.cpp
+	source/ui/detail_card.cpp
+	source/ui/detail_screen.cpp
+	source/ui/detail_view.cpp
+	source/ui/evolution_label.cpp
+	source/ui/evolution_panel.cpp
+	source/ui/failure_message.cpp
+	source/ui/filter_panel.cpp
+	source/ui/list_screen.cpp
+	source/ui/loading_spinner.cpp
+	source/ui/pokeball_card.cpp
+	source/ui/pokemon_card.cpp
+	source/ui/pokemon_filter.cpp
+	source/ui/pokemon_labels.cpp
+	source/ui/pokemon_selection.cpp
+	source/ui/row_scroll.cpp
+	source/ui/screen_bars.cpp
+	source/ui/settings.cpp
+	source/ui/stats_table.cpp
+	source/ui/touch_buttons.cpp
+	source/ui/type_badges.cpp
 )
 
 vita_create_self(${PROJECT_NAME}.self ${PROJECT_NAME})

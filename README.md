@@ -2,17 +2,29 @@
 
 **Poochydex Vita** is a native PS Vita port of **Poochydex**, a Pokédex originally built with Angular. It follows the design of [Poochydex U](https://github.com/BastianSandovalUwU/Poochydex-U), the version for the Wii U.
 
-> Homebrew project in an early stage: for now it is only a network test. Requires a PS Vita with HENkaku or Ensō and [VitaShell](https://github.com/TheOfficialFloW/VitaShell), or the [Vita3K](https://vita3k.org/) emulator.
+> Homebrew project in development, not released yet. Requires a PS Vita with HENkaku or Ensō and [VitaShell](https://github.com/TheOfficialFloW/VitaShell), or the [Vita3K](https://vita3k.org/) emulator.
 
 ## Status
 
 | Stage | Description | Status |
 |-------|-------------|--------|
 | 1 | HTTPS and JSON from all the hosts, also from several threads | ✅ Works in Vita3K, real hardware pending |
-| 2 | Code of the Wii U version | Not started |
-| 3 | Pokémon list | Not started |
-| 4 | Detail, filters, and evolutions | Not started |
+| 2 | Code of the Wii U version | ✅ Works in Vita3K, real hardware pending |
+| 3 | Pokémon list: sizes and speed on the console | Not started |
+| 4 | Detail, filters, and evolutions: the same | Not started |
 | 5 | Finish and release | Not started |
+
+| Control | In the list | In the filters | In the detail screen |
+|---------|-------------|----------------|----------------------|
+| D-pad / left stick | Move the selection | Move between the filters | Left / right: previous / next Pokémon. With the evolutions open, move between them |
+| L / R | Previous / next page | | Previous / next Pokémon |
+| ✕ | Open the selected Pokémon | Mark or unmark the filter | Show the evolutions; there, open the selected one |
+| ○ | | Close the filters | Close the evolutions; back to the list |
+| △ | Open the filters | Close the filters | Normal / shiny |
+| □ | Try again after a connection error | Remove all the filters | Try again after a connection error |
+| START | Spanish / English | Spanish / English | Spanish / English |
+
+Everything can also be done with the touchscreen. The PS button closes the app.
 
 ## Building
 

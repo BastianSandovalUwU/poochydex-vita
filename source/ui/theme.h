@@ -1,0 +1,18 @@
+#pragma once
+
+#include <SDL.h>
+
+// Colors of the dark theme of the web app.
+namespace ui {
+
+constexpr SDL_Color kBackgroundColor = {0x0b, 0x0e, 0x16, 0xff};
+constexpr SDL_Color kPanelColor = {0x1e, 0x29, 0x3b, 0xff};
+constexpr SDL_Color kTrackColor = {0x33, 0x41, 0x55, 0xff};
+constexpr SDL_Color kTextColor = {0xf9, 0xfa, 0xfb, 0xff};
+constexpr SDL_Color kSecondaryTextColor = {0x94, 0xa3, 0xb8, 0xff};
+constexpr SDL_Color kSecondaryTextOnWhiteColor = {0x64, 0x74, 0x8b, 0xff};
+constexpr SDL_Color kWarningColor = {0xfb, 0xbf, 0x24, 0xff};
+constexpr SDL_Color kHighlightColor = {0xfa, 0xcc, 0x15, 0xff};
+constexpr SDL_Color kPokeballRedColor = {0xef, 0x44, 0x44, 0xff};
+
+} // namespace ui

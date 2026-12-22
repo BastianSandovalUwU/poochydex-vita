@@ -1,0 +1,20 @@
+#pragma once
+
+#include <string>
+
+// Files saved under ux0:data/poochydex/. Every path is relative to that folder.
+// Without a memory card every read and write fails and the app keeps working from the network.
+namespace cache {
+
+constexpr const char *kImageFolder = "images";
+constexpr const char *kPokemonFolder = "pokemon";
+constexpr const char *kAbilityFolder = "abilities";
+constexpr const char *kEvolutionFolder = "evolutions";
+
+void initialize();
+
+// Both block on the memory card: never call them from the main loop.
+bool readFile(const std::string &relativePath, std::string &contents);
+bool writeFile(const std::string &relativePath, const std::string &contents);
+
+} // namespace cache

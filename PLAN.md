@@ -78,11 +78,11 @@ It needs a free one, because the app cannot count on the system font. M PLUS 1p 
 
 ## Stages
 
-Each one ends with a `.vpk` that the author tests on the console.
+Each one ends with a `.vpk` that the author tests. For now it is in Vita3K, so **nothing has been checked on a real PS Vita yet** (2026-12-22). What depends on the console stays open in each stage.
 
-- [ ] **Stage 1: minimal test.** A `.vpk` with only text that gets HTTPS and JSON from all the hosts, and then many icons from 4 threads at the same time. **Done when** nothing fails in several runs on the console, and the time of each connection is written down. It works in Vita3K; only the console is missing. See "Stage 1".
-- [ ] **Stage 2: copy the code.** Bring the `source/` of Poochydex U without the second screen and the wireless controllers, and replace the parts of the table above. Remove `source/network_test/` and what `net/http` only has for it. **Done when** it builds without warnings and opens the list with its original sizes.
-- [ ] **Stage 3: list.** Font, sharp texts, buttons, touchscreen, cache, and the 6 columns. **Done when** the scroll keeps 60 fps on the console, with the icons on the memory card, and the author accepts the sizes.
+- [ ] **Stage 1: minimal test.** A `.vpk` with only text that gets HTTPS and JSON from all the hosts, and then many icons from 4 threads at the same time. Works in Vita3K, also for the author, who asked to go on; only the console is missing. See "Stage 1".
+- [ ] **Stage 2: copy the code.** Works in Vita3K; only the console is missing. See "Stage 2". Bring the `source/` of Poochydex U without the second screen and the wireless controllers, and replace the parts of the table above. Remove `source/network_test/` and what `net/http` only has for it. **Done when** it builds without warnings and opens the list with its original sizes.
+- [ ] **Stage 3: list.** The 6 columns, the sizes of the texts and the buttons, and the speed. The font, the sharp texts, the buttons, the touchscreen, and the cache are already there since stage 2. **Done when** the scroll keeps 60 fps on the console, with the icons on the memory card, and the author accepts the sizes.
 - [ ] **Stage 4: detail, filters, and evolutions.** The same, with the biggest families and the longest texts in both languages.
 - [ ] **Stage 5: finish.** Suspension, no network, LiveArea, list of licenses (OpenSSL, the font, and the other versions of the libraries), and release.
 
@@ -94,11 +94,11 @@ Each one ends with a `.vpk` that the author tests on the console.
 
 ## Stage 1
 
-`source/network_test/` gets one thing from each host, first with the certificates in memory and then in a file. After that, 4 threads get 96 things at the same time (JSON, icons, and 512x512 models) and decode them. Before each request it forgets the address of a host, and every 6 it opens new connections, to make the threads look for hosts and start TLS at the same time. The results are on the screen and in `ux0:data/poochydex/network_test.log`.
+`source/network_test/`, removed in stage 2 and still in the first commit of the code, got one thing from each host, first with the certificates in memory and then in a file. After that, 4 threads got 96 things at the same time (JSON, icons, and 512x512 models) and decoded them. Before each request it forgot the address of a host, and every 6 it opened new connections, to make the threads look for hosts and start TLS at the same time. The results were on the screen and in `ux0:data/poochydex/network_test.log`.
 
 ### Results in Vita3K (2026-12-22)
 
-Four runs, with 96 of 96 correct in all of them. The times, from the first two, are the ones of a fast computer and say nothing about the console, except when they are compared with each other:
+Five runs, one of them by the author, with 96 of 96 correct in all of them. The times, from the first two, are the ones of a fast computer and say nothing about the console, except when they are compared with each other:
 
 | TLS handshake | Certificates in memory | In a file |
 |---------------|------------------------|-----------|
@@ -118,9 +118,41 @@ So the file is the right choice: libcurl reads it once per client, and the ones 
 
 ### Still to check on the console
 
-- [ ] The texts are seen well on the screen. In Vita3K the frames reach the display and no text is missing, but the picture could not be saved to look at it: a program cannot read the screen there.
+The network test is no longer in the app: to run it, build the first commit of the code. Its times help to choose the number of image workers and the speed of the processor.
+
 - [ ] Nothing fails in several runs.
 - [ ] The time of each connection, at the normal speed of the processor and at 444 MHz. Vita3K always says 444.
 - [ ] The longest frame while the threads work.
 - [ ] The free stack. Vita3K answers almost all of it, which does not look real.
 - [ ] What happens when the console sleeps during the test.
+
+## Stage 2
+
+The code of Poochydex U 0.1.0 without the second screen and the wireless controllers. All of `api/`, `localization/names`, and most of `ui/` are the same files.
+
+What was decided on the way:
+
+- **Texts:** the fonts are opened at 0.75 of their size and drawn without scaling, beginning in a whole pixel. This was planned for stage 3, but the font had to change now anyway.
+- **Touch:** only the front panel, and only one finger. When it lifts, another one that is still on the screen starts a new touch, so the list does not jump.
+- **Buttons:** L and R change the page in the list and the Pokémon in the detail. `ButtonLayout` and `ButtonText` do not exist here.
+- **Startup errors** are shown in a dialog of the system.
+- **The main loop never ends,** because the PS button closes the app without telling it.
+
+### Checked in Vita3K (2026-12-22)
+
+With simulated buttons and touches, starting without any saved file: loading, list, movement, filters, detail, evolutions, language, a flick of the list, and opening a card with the finger. 60 fps in every part. The only long frame, of 230 ms, was in the first seconds, while the list and its icons arrived: look at it on the console.
+
+To see the pictures, a copy of the app has to draw on a surface with `SDL_CreateSoftwareRenderer` and save it: Vita3K does not let a program read the real screen.
+
+### Still to check on the console
+
+- [ ] It opens, and the texts are sharp and big enough to read.
+- [ ] The scroll is smooth with the buttons and with the finger, also the first time, while the icons arrive.
+- [ ] The left stick and L / R.
+- [ ] The buttons at the bottom can be tapped, and the touch is where the finger is, also in the corners.
+- [ ] The second time it opens from the memory card, also without a network.
+- [ ] It goes on working after the console sleeps.
+
+### For stage 3
+
+- The ✕ of the font is smaller than ○ △ □.
