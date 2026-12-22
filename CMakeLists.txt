@@ -1,0 +1,106 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(poochydex_vita LANGUAGES C CXX)
+include("${VITASDK}/share/vita.cmake" REQUIRED)
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+if(NOT CMAKE_BUILD_TYPE)
+	set(CMAKE_BUILD_TYPE Release)
+endif()
+
+set(VITA_APP_NAME "Poochydex Vita")
+# It identifies the app on the console: with another one, an update would be another app.
+set(VITA_TITLEID "PDEX00001")
+set(VITA_VERSION "00.01")
+
+add_executable(${PROJECT_NAME})
+
+set_target_properties(${PROJECT_NAME} PROPERTIES
+	CXX_STANDARD 17
+	CXX_STANDARD_REQUIRED ON
+)
+
+target_compile_options(${PROJECT_NAME} PRIVATE
+	-Wall
+	$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti>
+)
+
+# The Jansson of VitaSDK is position-independent code, and vita-elf-create rejects it with "Invalid
+# relocation type 25". This is the same version, built without it.
+include(FetchContent)
+set(JANSSON_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(JANSSON_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(JANSSON_WITHOUT_TESTS ON CACHE BOOL "" FORCE)
+set(JANSSON_INSTALL OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(jansson
+	URL https://github.com/akheron/jansson/releases/download/v2.15.1/jansson-2.15.1.tar.gz
+	URL_HASH SHA256=0c7114dc0b2d22a670724a1f95922029d7077c19dbf79a584cb8084d2f267f2f
+	DOWNLOAD_EXTRACT_TIMESTAMP OFF
+)
+FetchContent_MakeAvailable(jansson)
+set_target_properties(jansson PROPERTIES POSITION_INDEPENDENT_CODE OFF)
+target_compile_options(jansson PRIVATE -w)
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CURL      REQUIRED IMPORTED_TARGET libcurl)
+pkg_check_modules(SDL2      REQUIRED IMPORTED_TARGET sdl2)
+pkg_check_modules(SDL2IMAGE REQUIRED IMPORTED_TARGET SDL2_image)
+pkg_check_modules(SDL2TTF   REQUIRED IMPORTED_TARGET SDL2_ttf)
+# SDL2_ttf.pc does not declare HarfBuzz, SDL2_image.pc does not declare libpng and libjpeg, but the
+# libraries were built with them.
+pkg_check_modules(HARFBUZZ  REQUIRED IMPORTED_TARGET harfbuzz)
+pkg_check_modules(FREETYPE  REQUIRED IMPORTED_TARGET freetype2)
+pkg_check_modules(PNG       REQUIRED IMPORTED_TARGET libpng)
+pkg_check_modules(JPEG      REQUIRED IMPORTED_TARGET libjpeg)
+
+# The compiler already links the whole libpthread because of the -pthread of OpenSSL. The one that
+# libwebp asks for would define everything twice.
+get_target_property(SDL2IMAGE_LIBRARIES PkgConfig::SDL2IMAGE INTERFACE_LINK_LIBRARIES)
+list(FILTER SDL2IMAGE_LIBRARIES EXCLUDE REGEX "pthread")
+set_target_properties(PkgConfig::SDL2IMAGE PROPERTIES
+	INTERFACE_LINK_LIBRARIES "${SDL2IMAGE_LIBRARIES}"
+)
+
+# The startup files of VitaSDK lack a mark that the linker wants, and the console does not use it.
+target_link_options(${PROJECT_NAME} PRIVATE -Wl,--no-warn-execstack)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+	PkgConfig::SDL2IMAGE
+	PkgConfig::PNG
+	PkgConfig::JPEG
+	PkgConfig::SDL2TTF
+	PkgConfig::HARFBUZZ
+	PkgConfig::FREETYPE
+	PkgConfig::SDL2
+	PkgConfig::CURL
+	jansson
+	SceNet_stub
+	SceNetCtl_stub
+	SceSysmodule_stub
+	SceCtrl_stub
+	ScePower_stub
+)
+
+target_include_directories(${PROJECT_NAME} PRIVATE source)
+
+target_sources(${PROJECT_NAME} PRIVATE
+	source/main.cpp
+	source/api/json.cpp
+	source/net/host_addresses.cpp
+	source/net/http.cpp
+	source/net/network.cpp
+	source/network_test/log_screen.cpp
+	source/network_test/network_test.cpp
+	source/platform/inet_pton.cpp
+	source/platform/memory.cpp
+	source/platform/worker_thread.cpp
+)
+
+vita_create_self(${PROJECT_NAME}.self ${PROJECT_NAME})
+vita_create_vpk(${PROJECT_NAME}.vpk ${VITA_TITLEID} ${PROJECT_NAME}.self
+	VERSION ${VITA_VERSION}
+	NAME ${VITA_APP_NAME}
+	FILE assets/sce_sys/icon0.png sce_sys/icon0.png
+	FILE data/cacert.pem cacert.pem
+	FILE data/fonts/MPLUS1p-Medium.ttf font.ttf
+)

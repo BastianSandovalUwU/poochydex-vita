@@ -1,0 +1,50 @@
+# Poochydex Vita
+
+Native PS Vita port of Poochydex, with the design of the Wii U version (Poochydex U). C++17 homebrew built with VitaSDK, packaged as a `.vpk`.
+
+**Read [PLAN.md](PLAN.md) first:** it has the decisions, their reasons, the stages, and what was found in each one.
+
+## Workflow
+
+- **Build after every change.** Every change must end with a successful build, with no errors **and no warnings**:
+  ```bash
+  export VITASDK=$HOME/vitasdk PATH=$HOME/vitasdk/bin:$PATH
+  # Only on first run or when CMakeLists.txt changed:
+  cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake
+  cmake --build build -j 8
+  ```
+  Output: `build/poochydex_vita.vpk`. The user tests it on a real PS Vita.
+- Try it before in Vita3K: `/Applications/Vita3K.app/Contents/MacOS/Vita3K --frontend sdl build/poochydex_vita.vpk`. The files of the app are in `~/Library/Application Support/Vita3K/Vita3K/fs/ux0/data/poochydex/`. It only closes with `kill -9`.
+- Work in stages: analyze, propose a plan, agree on where to start, and only then write code.
+- The user handles git: do not commit, push, or switch branches.
+- Talk to the user in Spanish; everything inside the repository is written in English.
+- Only open the paths the user points to; do not browse sibling folders.
+- Keep `PLAN.md` up to date: results, problems solved, and decisions that change.
+
+## Shared code
+
+The files shared with Poochydex U keep the same names and folders, so that a fix can be copied between both. Do not rename or move them. The differences belong in the files of the platform, listed in `PLAN.md`.
+
+## Code rules
+
+The same as in Poochydex U:
+
+- **Everything in English**, except the Spanish half of the on-screen texts. Those always go in both languages, in `source/localization/`.
+- **Descriptive names.** No single letters or cryptic abbreviations, not even for loop indices.
+- **No unnecessary comments.** Only the *why* of something non-obvious: library workarounds, hardware or API quirks.
+- `camelCase` for variables and functions, `PascalCase` for types, `kPascalCase` for constants, lowercase namespaces, 3-space indentation, function opening brace on its own line.
+- No magic numbers: extract them into named constants.
+- Compiled with `-fno-exceptions -fno-rtti`.
+- Every new `.cpp` file must be added to `target_sources` in `CMakeLists.txt`.
+
+## Platform rules
+
+- **Never block the main loop.** Network, files, and image decoding run on worker threads. Only the main thread draws and creates textures.
+- **Do not remove `_pthread_stack_default_user`** (`source/platform/memory.cpp`): without it the threads get a minimal stack, too small for TLS and the image decoders.
+- **Do not remove `source/platform/inet_pton.cpp`:** without it, libcurl can take the names of the hosts for addresses, and every HTTPS request fails (seen in Vita3K).
+- **Hosts are looked up in `net/host_addresses`,** never by libcurl: `gethostbyname` of VitaSDK is not safe between threads.
+- **Certificates come from `app0:cacert.pem`,** not from memory: with a file, libcurl reads them only once per client. The default file of the library belongs to the system and is old.
+- Jansson is built inside the project: the one of VitaSDK is position-independent code and `vita-elf-create` rejects it.
+- The path of the project cannot have spaces: the macros of VitaSDK split their arguments with them.
+- The PS button closes the app without telling it: do not count on any code at the exit.
+- The title ID (`PDEX00001`) cannot change after the first release.

@@ -1,0 +1,126 @@
+# Poochydex Vita: Project Plan and Context
+
+Native PS Vita port of Poochydex. It keeps the design and most of the code of Poochydex U, the version for the Wii U, whose `PLAN.md` has the analysis of the web app and of the APIs.
+
+Goal: the same app as on the Wii U, with the same design, controlled with the touchscreen and the buttons.
+
+This plan was written on 2026-12-22 with what the sources of VitaSDK, SDL, curl, and Vita3K say. The author has a PS Vita with VitaShell, ready to install and test the app.
+
+## Decisions
+
+- **Its own repository**, chosen by the author to keep each console in order. It starts as a copy of the code of Poochydex U, which does not change.
+- **The shared files keep the same names and folders in both.** A fix, a new name, or a change in the API has to be made in both repositories, and this way it can be copied without adapting it.
+- **The layout is kept in 1280x720.** `SDL_RenderSetLogicalSize` multiplies it by 0.75: it takes 960x540 of the 960x544 of the Vita, and only 2 rows are left over at the top and 2 at the bottom.
+- **Without the second screen:** `ui/tv_screen`, `TvFrames`, and the button that changes the TV are not part of this version.
+- **Repository:** `poochydex-vita`, created on 2026-12-22. The app is called "Poochydex Vita", and its title ID is `PDEX00001` until the author says otherwise.
+
+## Tools
+
+- VitaSDK has builds for Macs with Apple chips. Its package manager, `vdpm`, uses pacman now: `vdpm install curl jansson sdl2 sdl2_image sdl2_ttf`. Older guides with `install-all.sh` are out of date.
+- Versions on 2026-12-22: curl 8.17.0 with OpenSSL 1.1.1, Jansson 2.15.1, SDL 2.32.8, SDL_image 2.8.12, SDL_ttf 2.24.0 with HarfBuzz. curl has no Brotli, and the app only asks for gzip.
+- The packages `openssl` (1.0.2) and `openssl-1.1.1` cannot be installed together. curl needs the second one.
+- Vita3K has a build for Macs with Apple chips. It takes the place of Cemu in the daily work: stage 1 confirmed that the network works there.
+
+## What changes
+
+About 900 of the 8200 lines of `source/` belong to the Wii U. The rest only uses SDL2, curl, Jansson, and the standard library.
+
+| Part | On the Wii U | On the Vita |
+|------|--------------|-------------|
+| `main.cpp` | `WHBProc`, two renderers, startup errors in the WHB console | One renderer, a plain loop, startup errors in a system dialog. It also sets the size of the heap and of the thread stacks |
+| `net/network` | `nn::ac`, a flag set at startup | `sceNetCtlInetGetState`, asked every time, so that it is right after waking up |
+| `net/http` | Embedded certificates, curl looks up the hosts | Certificates in a file of the package, hosts looked up one at a time (see Risks) |
+| `platform/worker_thread` | `OSSetThreadPriority` | `sceKernelChangeThreadPriority` |
+| `input/gamepad` | VPAD | `sceCtrl` and the front panel of `sceTouch`. The rear panel is ignored |
+| `input/wireless_controllers` | KPAD | Not needed |
+| `gfx/renderer` | GX2 swap, `OSTime`, system font | SDL swaps the screen, SDL timers, font inside the package |
+| `cache/sd_cache` | `fs:/vol/external01/poochydex/` | `ux0:data/poochydex/` |
+| Package | `.wuhb` with an icon | `.vpk` with an icon and the pictures of the LiveArea |
+
+These shared files also change, because they name the TV or the buttons: `ui/app`, `ui/settings`, `ui/list_screen`, `ui/detail_screen`, `ui/touch_buttons`, `input/actions.h`, `localization/language.h`, and `localization/texts.h`. All of `api/` and the rest of `ui/` should be copied as they are.
+
+Buttons, by their position on the GamePad except for ✕ and ○:
+
+| Button | Action |
+|--------|--------|
+| D-pad, left stick | Move |
+| ✕ / ○ | Open or mark / back |
+| △ | Filters in the list, shiny in the detail |
+| □ | Try again, clear the filters |
+| L / R | Page in the list, previous and next Pokémon in the detail. The Vita has no ZL and ZR, and no screen uses both pairs |
+| Start | Language |
+
+There is only one set of button names, so `ButtonLayout` and the second text of `ButtonText` are not needed. "HOME: Exit" and the button of the TV leave the bottom bar, which gives room for bigger buttons.
+
+## Size of the interface
+
+The screen has 5 inches and the GamePad 6.2, so everything would be 20 % smaller: a button at the bottom, with its touch margin, would go from 4.7 to 3.8 mm high.
+
+- **List:** proposal of 6 columns instead of 7, with the same 3 rows. Cards of 186x192 with a gap of 12 fill exactly the same grid as now (156x190 with a gap of 14), and leave room for bigger texts. It shows 18 Pokémon instead of 21.
+- **Fonts:** now 15, 17, 21, and 32. The same size in millimeters would be 19, 21, 26, and 40. The final ones are chosen on the console, between both.
+- **Sharp texts:** a text prepared for 1280x720 and shrunk to 0.75 looks blurry. `gfx::Renderer` has to open the fonts at 0.75 of their size and draw the result without scaling it. The screens do not notice it.
+- **Detail, filters, and evolutions:** same layout, with the bigger fonts. The evolution families with 4 rows are the tightest part.
+
+## Risks
+
+Found in the sources of VitaSDK and libcurl. Stage 1 already has the solutions of the first three:
+
+- **Thread stacks.** `std::thread` cannot choose its stack, and the Vita gives it a minimal one (only 4 KB are guaranteed). TLS and the image decoders need much more. Solution: define `_pthread_stack_default_user` (256 KB to begin with), which VitaSDK reads for every thread.
+- **DNS from several threads.** The package of curl has no resolver of its own, and `gethostbyname` of VitaSDK keeps its answer in static memory. Two workers that look up different hosts at the same time can get the address of the other one, and fail now and then with a certificate error. Solution: `net/http` looks up each host behind a mutex, remembers it, and gives it to curl with `CURLOPT_RESOLVE`. A failed connection forgets the address.
+- **Slow HTTPS.** With the certificates in memory (`CURLOPT_CAINFO_BLOB`) curl reads the whole bundle again on every new connection. With a file (`CURLOPT_CAINFO` with `app0:cacert.pem`) it keeps it. Measured in stage 1.
+- **Speed.** The processor is slower. The 512x512 models are the heaviest part: there may have to be fewer image workers than the 4 of the GamePad.
+- **Suspension.** After waking up, the connections are broken. The app has to recover on its own.
+- **Closing.** The PS button closes the app without telling it, so a file can be left half written more often than on the Wii U. The images and the details already discard a broken file: check also the list and the forms.
+
+## Font
+
+It needs a free one, because the app cannot count on the system font. M PLUS 1p and M PLUS Rounded 1c (OFL license) have everything: the accents, ♀, ♂, the arrows, −, and ✕ ○ △ □. Noto Sans and Nunito lack the symbols. Proposal: M PLUS 1p Medium, which takes 1.7 MB instead of 3.4.
+
+## Stages
+
+Each one ends with a `.vpk` that the author tests on the console.
+
+- [ ] **Stage 1: minimal test.** A `.vpk` with only text that gets HTTPS and JSON from all the hosts, and then many icons from 4 threads at the same time. **Done when** nothing fails in several runs on the console, and the time of each connection is written down. It works in Vita3K; only the console is missing. See "Stage 1".
+- [ ] **Stage 2: copy the code.** Bring the `source/` of Poochydex U without the second screen and the wireless controllers, and replace the parts of the table above. Remove `source/network_test/` and what `net/http` only has for it. **Done when** it builds without warnings and opens the list with its original sizes.
+- [ ] **Stage 3: list.** Font, sharp texts, buttons, touchscreen, cache, and the 6 columns. **Done when** the scroll keeps 60 fps on the console, with the icons on the memory card, and the author accepts the sizes.
+- [ ] **Stage 4: detail, filters, and evolutions.** The same, with the biggest families and the longest texts in both languages.
+- [ ] **Stage 5: finish.** Suspension, no network, LiveArea, list of licenses (OpenSSL, the font, and the other versions of the libraries), and release.
+
+## To decide
+
+- The title ID, before the first release: it cannot change afterwards.
+- 6 columns in the list instead of 7. It is decided on the console, in stage 3.
+- Whether the PlayStation TV is supported, which has no touchscreen. Everything can be done with the buttons, so it should work, but the author cannot promise it without testing it there.
+
+## Stage 1
+
+`source/network_test/` gets one thing from each host, first with the certificates in memory and then in a file. After that, 4 threads get 96 things at the same time (JSON, icons, and 512x512 models) and decode them. Before each request it forgets the address of a host, and every 6 it opens new connections, to make the threads look for hosts and start TLS at the same time. The results are on the screen and in `ux0:data/poochydex/network_test.log`.
+
+### Results in Vita3K (2026-12-22)
+
+Four runs, with 96 of 96 correct in all of them. The times, from the first two, are the ones of a fast computer and say nothing about the console, except when they are compared with each other:
+
+| TLS handshake | Certificates in memory | In a file |
+|---------------|------------------------|-----------|
+| First host of the client (Poochydex API) | 781 and 723 ms | 707 and 722 ms |
+| PokéAPI | 732 and 739 ms | 88 and 83 ms |
+| GitHub | 654 and 700 ms | 28 and 26 ms |
+| imgur | 889 and 913 ms | 385 and 357 ms |
+
+So the file is the right choice: libcurl reads it once per client, and the ones of the app live as long as their threads. **Vita3K is enough for the daily work**, with network included.
+
+### Problems found and solved
+
+- **Every request failed with "no alternative certificate subject name matches target ipv4 address" (60) or a handshake failure (35).** `inet_pton` of VitaSDK answered -1 for the name of a host, because the system function of Vita3K answers an error instead of 0. libcurl only checks that it is not 0, so it took the name for an address and did not send it to the server. Fixed with our own `inet_pton`. It is not known whether the console does the same, but the new one is right in both cases.
+- **`vita-elf-create: Invalid relocation type 25`:** the package of Jansson is position-independent code. The same version is built inside the project.
+- **`multiple definition of pte_os...`:** OpenSSL asks for `-pthread`, which links the whole library, and libwebp asks for it again. The second one is removed in `CMakeLists.txt`.
+- `SDL2_ttf.pc` does not declare HarfBuzz: it is linked separately.
+
+### Still to check on the console
+
+- [ ] The texts are seen well on the screen. In Vita3K the frames reach the display and no text is missing, but the picture could not be saved to look at it: a program cannot read the screen there.
+- [ ] Nothing fails in several runs.
+- [ ] The time of each connection, at the normal speed of the processor and at 444 MHz. Vita3K always says 444.
+- [ ] The longest frame while the threads work.
+- [ ] The free stack. Vita3K answers almost all of it, which does not look real.
+- [ ] What happens when the console sleeps during the test.
