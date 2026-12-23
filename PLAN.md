@@ -29,7 +29,7 @@ About 900 of the 8200 lines of `source/` belong to the Wii U. The rest only uses
 |------|--------------|-------------|
 | `main.cpp` | `WHBProc`, two renderers, startup errors in the WHB console | One renderer, a plain loop, startup errors in a system dialog. It also sets the size of the heap and of the thread stacks |
 | `net/network` | `nn::ac`, a flag set at startup | `sceNetCtlInetGetState`, asked every time, so that it is right after waking up |
-| `net/http` | Embedded certificates, curl looks up the hosts | Certificates in a file of the package, hosts looked up one at a time (see Risks) |
+| `net/http` | Embedded certificates, read again by curl on every connection | Embedded certificates, read once for all the connections (`net/certificates`), and hosts looked up one at a time (see Risks) |
 | `platform/worker_thread` | `OSSetThreadPriority` | `sceKernelChangeThreadPriority` |
 | `input/gamepad` | VPAD | `sceCtrl` and the front panel of `sceTouch`. The rear panel is ignored |
 | `input/wireless_controllers` | KPAD | Not needed |
@@ -67,7 +67,8 @@ Found in the sources of VitaSDK and libcurl. Stage 1 already has the solutions o
 
 - **Thread stacks.** `std::thread` cannot choose its stack, and the Vita gives it a minimal one (only 4 KB are guaranteed). TLS and the image decoders need much more. Solution: define `_pthread_stack_default_user` (256 KB to begin with), which VitaSDK reads for every thread.
 - **DNS from several threads.** The package of curl has no resolver of its own, and `gethostbyname` of VitaSDK keeps its answer in static memory. Two workers that look up different hosts at the same time can get the address of the other one, and fail now and then with a certificate error. Solution: `net/http` looks up each host behind a mutex, remembers it, and gives it to curl with `CURLOPT_RESOLVE`. A failed connection forgets the address.
-- **Slow HTTPS.** With the certificates in memory (`CURLOPT_CAINFO_BLOB`) curl reads the whole bundle again on every new connection. With a file (`CURLOPT_CAINFO` with `app0:cacert.pem`) it keeps it. Measured in stage 1.
+- **Slow HTTPS.** With the certificates in memory (`CURLOPT_CAINFO_BLOB`) curl reads the whole bundle again on every new connection. With a file (`CURLOPT_CAINFO`) it keeps it, but once per client. Solution: `net/certificates` reads them once and gives them to every connection.
+- **Limits of the kernel.** Vita3K does not have the ones of the console. OpenSSL used thousands of semaphores: see "First runs on the console".
 - **Speed.** The processor is slower. The 512x512 models are the heaviest part: there may have to be fewer image workers than the 4 of the GamePad.
 - **Suspension.** After waking up, the connections are broken. The app has to recover on its own.
 - **Closing.** The PS button closes the app without telling it, so a file can be left half written more often than on the Wii U. The images and the details already discard a broken file: check also the list and the forms.
@@ -78,7 +79,7 @@ It needs a free one, because the app cannot count on the system font. M PLUS 1p 
 
 ## Stages
 
-Each one ends with a `.vpk` that the author tests. For now it is in Vita3K, so **nothing has been checked on a real PS Vita yet** (2026-12-22). What depends on the console stays open in each stage.
+Each one ends with a `.vpk` that the author tests. For now it is mostly in Vita3K. The first run on a real PS Vita was on 2026-12-22: the app opened, but no download worked (see "First runs on the console"). What depends on the console stays open in each stage.
 
 - [ ] **Stage 1: minimal test.** A `.vpk` with only text that gets HTTPS and JSON from all the hosts, and then many icons from 4 threads at the same time. Works in Vita3K, also for the author, who asked to go on; only the console is missing. See "Stage 1".
 - [ ] **Stage 2: copy the code.** Works in Vita3K; only the console is missing. See "Stage 2". Bring the `source/` of Poochydex U without the second screen and the wireless controllers, and replace the parts of the table above. Remove `source/network_test/` and what `net/http` only has for it. **Done when** it builds without warnings and opens the list with its original sizes.
@@ -107,7 +108,7 @@ Five runs, one of them by the author, with 96 of 96 correct in all of them. The 
 | GitHub | 654 and 700 ms | 28 and 26 ms |
 | imgur | 889 and 913 ms | 385 and 357 ms |
 
-So the file is the right choice: libcurl reads it once per client, and the ones of the app live as long as their threads. **Vita3K is enough for the daily work**, with network included.
+So the certificates must not be read on every connection. The file was used until the first runs on the console. **Vita3K is enough for the daily work**, with network included.
 
 ### Problems found and solved
 
@@ -125,6 +126,24 @@ The network test is no longer in the app: to run it, build the first commit of t
 - [ ] The longest frame while the threads work.
 - [ ] The free stack. Vita3K answers almost all of it, which does not look real.
 - [ ] What happens when the console sleeps during the test.
+
+## First runs on the console
+
+On 2026-12-22 the author installed the app on a PS Vita. It opened and showed its texts, but nothing could be downloaded:
+
+1. First run: `error adding trust anchors from locations: CAfile: app0:cacert.pem CApath: none` (77).
+2. Second run, with the certificates embedded in the executable and read by the app: the spinner of the list never ended.
+
+**Cause, until the console confirms it: OpenSSL ran out of semaphores.** Each of its locks is a `pthread_rwlock_t`, which takes several semaphores of the kernel, and every certificate has several locks. The 113 certificates took more than 2100, and the whole app reached 3634. Vita3K has no limit. The one of the console was not found in any document. With a limit of 1000 added to a copy of the app, Vita3K shows both failures, with the same message in the first one. The second one was an endless loop of our own: without semaphores, OpenSSL fails without advancing in the text of the certificates.
+
+What changed:
+
+- **`platform/openssl_locks`** has locks made with an atomic counter, without objects of the kernel. The linker puts them in the place of the ones of OpenSSL (`--wrap` in `CMakeLists.txt`). The app reaches 53 semaphores now. Before, it already had 298 when it began to read the certificates.
+- **`net/certificates`** reads the certificates once for all the connections, from the executable (`data/cacert.S`). It ends when OpenSSL does not advance, and its error says how many could be read.
+
+Checked in Vita3K: with a limit of 1000, the list, the details, the evolutions, and the shiny models load. With a limit of 400, the list loads. No semaphore is refused in either. The five hosts answer. A certificate that is expired, self-signed, from an unknown authority, or of another host is rejected. The locks were also tested on the Mac with 8 threads at the same time.
+
+- [ ] The downloads work on the console.
 
 ## Stage 2
 

@@ -27,7 +27,7 @@ The files shared with Poochydex U keep the same names and folders, so that a fix
 
 These are different on purpose:
 
-- **Platform:** `main.cpp`, `gfx/renderer`, `input/gamepad`, `net/http`, `net/network`, `platform/`, and `cache/sd_cache`. `net/host_addresses` and `platform/{inet_pton,memory}.cpp` only exist here.
+- **Platform:** `main.cpp`, `gfx/renderer`, `input/gamepad`, `net/http`, `net/network`, `platform/`, and `cache/sd_cache`. `net/certificates`, `net/host_addresses`, `data/cacert.S`, and `platform/{inet_pton,memory,openssl_locks}.cpp` only exist here.
 - **Without the TV and the other controllers:** `ui/app`, `ui/settings`, `ui/list_screen`, `ui/detail_screen`, `ui/touch_buttons`, `input/actions.h`, `localization/language.h`, and the names of the buttons in `localization/texts.h`.
 - **Sizes for a smaller screen:** the constants of `ui/screen_bars.h`, `ui/pokemon_card`, `ui/list_screen`, `ui/touch_buttons`, `ui/detail_card`, `ui/detail_view`, `ui/stats_table`, and `ui/evolution_panel`. The last one also puts the names of Eevee's family next to the icons, and `ui/detail_view` makes the longest abilities smaller. When copying a fix, keep what each repository has.
 
@@ -53,7 +53,8 @@ The same as in Poochydex U:
 - **Do not remove `_pthread_stack_default_user`** (`source/platform/memory.cpp`): without it the threads get a minimal stack, too small for TLS and the image decoders.
 - **Do not remove `source/platform/inet_pton.cpp`:** without it, libcurl can take the names of the hosts for addresses, and every HTTPS request fails (seen in Vita3K).
 - **Hosts are looked up in `net/host_addresses`,** never by libcurl: `gethostbyname` of VitaSDK is not safe between threads.
-- **Certificates come from `app0:cacert.pem`,** not from memory: with a file, libcurl reads them only once per client. The default file of the library belongs to the system and is old.
+- **Do not remove `source/platform/openssl_locks.cpp`** nor its `--wrap` options: the locks of OpenSSL use thousands of semaphores, and the console runs out of them. Vita3K has no limit and does not show the problem. Be careful with anything that creates many mutexes, semaphores, or threads.
+- **Certificates are embedded in the executable** (`data/cacert.S`) and read once by `net/certificates`, which all the connections share: `CURLOPT_CAINFO` and `CURLOPT_CAINFO_BLOB` read them again for each client or connection. After changing it, check that a wrong certificate is still rejected (https://badssl.com).
 - Jansson is built inside the project: the one of VitaSDK is position-independent code and `vita-elf-create` rejects it.
 - The path of the project cannot have spaces: the macros of VitaSDK split their arguments with them.
 - The PS button closes the app without telling it: do not count on any code at the exit.

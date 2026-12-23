@@ -3,6 +3,9 @@
 #include <atomic>
 #include <cstring>
 
+#include <openssl/ssl.h>
+
+#include "net/certificates.h"
 #include "net/host_addresses.h"
 
 namespace http {
@@ -10,7 +13,6 @@ namespace http {
 namespace {
 
 constexpr const char *kUserAgent = "PoochydexVita/0.1 (+libcurl)";
-constexpr const char *kCertificateFile = "app0:cacert.pem";
 constexpr const char *kSchemeEnd = "://";
 constexpr const char *kHttpsPort = "443";
 constexpr long kConnectTimeoutSeconds = 10;
@@ -29,6 +31,12 @@ size_t appendToBody(char *data, size_t itemSize, size_t itemCount, void *bodyPoi
 int cancelIfAbortRequested(void *, curl_off_t, curl_off_t, curl_off_t, curl_off_t)
 {
    return abortRequested.load() ? 1 : 0;
+}
+
+CURLcode useTrustedStore(CURL *, void *sslContext, void *store)
+{
+   SSL_CTX_set1_cert_store(static_cast<SSL_CTX *>(sslContext), static_cast<X509_STORE *>(store));
+   return CURLE_OK;
 }
 
 std::string hostOf(const std::string &url)
@@ -66,10 +74,10 @@ Client::Client()
    if (!curl) return;
 
    curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, errorDetail);
-   // With a file, libcurl keeps the certificates that it has read for the next connections. Its
-   // default is a file of the system with old ones.
-   curl_easy_setopt(curl, CURLOPT_CAINFO, kCertificateFile);
+   // The certificates come from useTrustedStore. The default file of libcurl belongs to the system.
+   curl_easy_setopt(curl, CURLOPT_CAINFO, nullptr);
    curl_easy_setopt(curl, CURLOPT_CAPATH, nullptr);
+   curl_easy_setopt(curl, CURLOPT_SSL_CTX_FUNCTION, useTrustedStore);
    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L);
    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2L);
    curl_easy_setopt(curl, CURLOPT_USERAGENT, kUserAgent);
@@ -95,6 +103,10 @@ Response Client::get(const std::string &url)
       response.errorMessage = "curl_easy_init failed";
       return response;
    }
+
+   X509_STORE *trustedStore = certificates::trustedStore(response.errorMessage);
+   if (!trustedStore) return response;
+   curl_easy_setopt(curl, CURLOPT_SSL_CTX_DATA, trustedStore);
 
    const std::string host = hostOf(url);
    const std::string address = host_addresses::find(host);

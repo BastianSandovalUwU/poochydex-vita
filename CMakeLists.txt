@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(poochydex_vita LANGUAGES C CXX)
+project(poochydex_vita LANGUAGES C CXX ASM)
 include("${VITASDK}/share/vita.cmake" REQUIRED)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -64,6 +64,11 @@ set_target_properties(PkgConfig::SDL2IMAGE PROPERTIES
 # The startup files of VitaSDK lack a mark that the linker wants, and the console does not use it.
 target_link_options(${PROJECT_NAME} PRIVATE -Wl,--no-warn-execstack)
 
+# source/platform/openssl_locks.cpp has the functions that take their place.
+foreach(LOCK_FUNCTION lock_new lock_free read_lock write_lock unlock)
+	target_link_options(${PROJECT_NAME} PRIVATE -Wl,--wrap=CRYPTO_THREAD_${LOCK_FUNCTION})
+endforeach()
+
 target_link_libraries(${PROJECT_NAME} PRIVATE
 	PkgConfig::SDL2IMAGE
 	PkgConfig::PNG
@@ -84,6 +89,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 target_include_directories(${PROJECT_NAME} PRIVATE source)
 
 target_sources(${PROJECT_NAME} PRIVATE
+	data/cacert.S
 	source/main.cpp
 	source/api/detail_loader.cpp
 	source/api/evolution_loader.cpp
@@ -101,11 +107,13 @@ target_sources(${PROJECT_NAME} PRIVATE
 	source/input/gamepad.cpp
 	source/input/touch_screen.cpp
 	source/localization/names.cpp
+	source/net/certificates.cpp
 	source/net/host_addresses.cpp
 	source/net/http.cpp
 	source/net/network.cpp
 	source/platform/inet_pton.cpp
 	source/platform/memory.cpp
+	source/platform/openssl_locks.cpp
 	source/platform/worker_thread.cpp
 	source/ui/app.cpp
 	source/ui/detail_card.cpp
@@ -130,11 +138,16 @@ target_sources(${PROJECT_NAME} PRIVATE
 	source/ui/type_badges.cpp
 )
 
+# The certificates are included by the assembler, which does not tell CMake about them.
+set_source_files_properties(data/cacert.S PROPERTIES
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/data"
+	OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/data/cacert.pem"
+)
+
 vita_create_self(${PROJECT_NAME}.self ${PROJECT_NAME})
 vita_create_vpk(${PROJECT_NAME}.vpk ${VITA_TITLEID} ${PROJECT_NAME}.self
 	VERSION ${VITA_VERSION}
 	NAME ${VITA_APP_NAME}
 	FILE assets/sce_sys/icon0.png sce_sys/icon0.png
-	FILE data/cacert.pem cacert.pem
 	FILE data/fonts/MPLUS1p-Medium.ttf font.ttf
 )
