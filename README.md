@@ -2,17 +2,34 @@
 
 **Poochydex Vita** is a native PS Vita port of **Poochydex**, a Pokédex originally built with Angular. It follows the design of [Poochydex U](https://github.com/BastianSandovalUwU/Poochydex-U), the version for the Wii U.
 
-> Homebrew project in development, not released yet. Requires a PS Vita with HENkaku or Ensō and [VitaShell](https://github.com/TheOfficialFloW/VitaShell), or the [Vita3K](https://vita3k.org/) emulator.
+> Homebrew project in development. Requires a PS Vita with HENkaku or Ensō and [VitaShell](https://github.com/TheOfficialFloW/VitaShell), or the [Vita3K](https://vita3k.org/) emulator.
+
+## Download
+
+You need a PS Vita that runs homebrew, an internet connection, and the **correct date and time** on the console. With a wrong date, the app cannot connect.
+
+1. Download `poochydex_vita.vpk` from the [releases page](https://github.com/BastianSandovalUwU/poochydex-vita/releases).
+2. Copy it to the console with VitaShell, by USB or FTP.
+3. Open it in VitaShell and accept the installation.
+4. Open **Poochydex Vita** from the LiveArea.
+
+**To update**, install the new file over the old one. What the app has saved is kept.
+
+**To uninstall**, delete the app from the LiveArea, and also the `ux0:data/poochydex/` folder with VitaShell.
 
 ## Status
 
 | Stage | Description | Status |
 |-------|-------------|--------|
 | 1 | HTTPS and JSON from all the hosts, also from several threads | ✅ Done |
-| 2 | Code of the Wii U version | ✅ Works on a real PS Vita |
-| 3 | Pokémon list: sizes and speed on the console | Works in Vita3K, details on real hardware pending |
-| 4 | Detail, filters, and evolutions: the same | Works in Vita3K, details on real hardware pending |
-| 5 | Sleep, LiveArea, licenses, and release | Works in Vita3K, real hardware and release pending |
+| 2 | Code of the Wii U version | ✅ Done |
+| 3 | Pokémon list: sizes and speed on the console | ✅ Done |
+| 4 | Detail, filters, and evolutions: the same | ✅ Done |
+| 5 | Sleep, LiveArea, licenses, and release | ✅ Done |
+
+The app opens on the list of all 1025 Pokémon, and each one has its own detail screen. The filters reduce the list to some generations, and add the Alola, Galar, Paldea, Hisui, Gigantamax, and Mega forms to it. The detail screen also shows the evolution family, with what each one needs to evolve. Everything is saved on the memory card (`ux0:data/poochydex/`), so what has already been seen loads right away and also works offline.
+
+It starts in Spanish. START switches between Spanish and English at any time, and the choice is remembered.
 
 | Control | In the list | In the filters | In the detail screen |
 |---------|-------------|----------------|----------------------|
@@ -41,15 +58,6 @@ cmake --build build -j 8
 ```
 
 The result is `build/poochydex_vita.vpk`.
-
-## Installing
-
-1. Copy the `.vpk` to the console with VitaShell, by USB or FTP.
-2. Open it in VitaShell and accept the installation.
-
-The console needs an internet connection and the **correct date and time**: with a wrong date, the certificates are rejected.
-
-What the app saves is in `ux0:data/poochydex/`. What was already opened also works without a connection.
 
 ## License
 

@@ -60,4 +60,4 @@ The same as in Poochydex U:
 - **The console does not tell the app that it slept or that it is being closed.** Do not count on any code at the exit, and save files only with `cache::writeFile`, which never leaves one half written. `network::update()` notices the sleep, and `net/http` makes the lost request again: do not keep a connection open anywhere else.
 - **The pictures in `assets/sce_sys/`** need their exact size and a palette of 256 colors without interlacing. The console can refuse to install the package, and Vita3K does not check it.
 - **`THIRD_PARTY_LICENSES.txt`** goes in the package and in each release: update it when a library changes.
-- The title ID (`PDEX00001`) cannot change after the first release.
+- The title ID (`PDEX00001`) cannot change: with another one, an update would be another app.

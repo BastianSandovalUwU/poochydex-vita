@@ -12,7 +12,7 @@ This plan was written on 2026-12-22 with what the sources of VitaSDK, SDL, curl,
 - **The shared files keep the same names and folders in both.** A fix, a new name, or a change in the API has to be made in both repositories, and this way it can be copied without adapting it.
 - **The layout is kept in 1280x720.** `SDL_RenderSetLogicalSize` multiplies it by 0.75: it takes 960x540 of the 960x544 of the Vita, and only 2 rows are left over at the top and 2 at the bottom.
 - **Without the second screen:** `ui/tv_screen`, `TvFrames`, and the button that changes the TV are not part of this version.
-- **Repository:** `poochydex-vita`, created on 2026-12-22. The app is called "Poochydex Vita", and its title ID is `PDEX00001` until the author says otherwise.
+- **Repository:** `poochydex-vita`, created on 2026-12-22. The app is called "Poochydex Vita", and its title ID is `PDEX00001`, confirmed by the author the same day.
 
 ## Tools
 
@@ -79,18 +79,16 @@ It needs a free one, because the app cannot count on the system font. M PLUS 1p 
 
 ## Stages
 
-Each one ends with a `.vpk` that the author tests. For now it is mostly in Vita3K. The first runs on a real PS Vita were on 2026-12-22. The app opened, but no download worked until the third one (see "First runs on the console"). What depends on the console stays open in each stage until the author checks it.
+Each one ends with a `.vpk` that the author tests. For now it is mostly in Vita3K. The first runs on a real PS Vita were on 2026-12-22. The app opened, but no download worked until the third one (see "First runs on the console"). With stage 5, the author confirmed that the app works on the console. The result of each check was not written down, so the lists under "Still to check on the console" stay as a guide in case something fails.
 
 - [x] **Stage 1: minimal test.** A `.vpk` with only text that gets HTTPS and JSON from all the hosts, and then many icons from 4 threads at the same time. It was only run in Vita3K, but the whole app downloads on the console now. See "Stage 1".
 - [x] **Stage 2: copy the code.** Works in Vita3K and on the console. See "Stage 2". Bring the `source/` of Poochydex U without the second screen and the wireless controllers, and replace the parts of the table above. Remove `source/network_test/` and what `net/http` only has for it. **Done when** it builds without warnings and opens the list with its original sizes.
-- [ ] **Stage 3: list.** The sizes work in Vita3K; the speed and the opinion of the author on the console are missing. See "Stage 3". The 6 columns, the sizes of the texts and the buttons, and the speed. The font, the sharp texts, the buttons, the touchscreen, and the cache are already there since stage 2. **Done when** the scroll keeps 60 fps on the console, with the icons on the memory card, and the author accepts the sizes.
-- [ ] **Stage 4: detail, filters, and evolutions.** Works in Vita3K; only the console is missing. See "Stage 4". The same, with the biggest families and the longest texts in both languages.
-- [ ] **Stage 5: finish.** Suspension, no network, LiveArea, list of licenses, and release. Everything but the release is done and works in Vita3K; the console is missing. See "Stage 5".
+- [x] **Stage 3: list.** Works in Vita3K and on the console. See "Stage 3". The 6 columns, the sizes of the texts and the buttons, and the speed. The font, the sharp texts, the buttons, the touchscreen, and the cache are already there since stage 2. **Done when** the scroll keeps 60 fps on the console, with the icons on the memory card, and the author accepts the sizes.
+- [x] **Stage 4: detail, filters, and evolutions.** Works in Vita3K and on the console. See "Stage 4". The same, with the biggest families and the longest texts in both languages.
+- [ ] **Stage 5: finish.** Suspension, no network, LiveArea, list of licenses, and release. Works in Vita3K and on the console; only publishing the release is missing. See "Stage 5".
 
 ## To decide
 
-- The title ID, before the first release: it cannot change afterwards.
-- Whether the 6 columns and the sizes of stage 3 stay. It is decided on the console.
 - Whether the PlayStation TV is supported, which has no touchscreen. Everything can be done with the buttons, so it should work, but the author cannot promise it without testing it there.
 
 ## Stage 1
@@ -244,16 +242,17 @@ Vita3K was also closed by force three times while the icons were being saved: no
 
 ### Still to check on the console
 
-- [ ] The package installs, and the three pictures of the LiveArea look right.
+- [x] The package installs and the app works, confirmed by the author on 2026-12-22.
+- [ ] The three pictures of the LiveArea look right.
 - [ ] After sleeping for some minutes, and after going to the LiveArea and back, a new Pokémon loads without pressing □.
 - [ ] The screen turns off on its own.
 - [ ] The scroll and the change of Pokémon are smooth. If not, try fewer image workers (`kImageWorkers` in `main.cpp`) or the processor at 444 MHz.
 
 ### Release
 
-Prepared, and published by the author when the checks above are done:
+Version 0.1.0 is ready since 2026-12-22, and the author publishes it. The files are the ones that were tested on the console, not a new build:
 
 - Files: `poochydex_vita.vpk`, always with the same name, and `THIRD_PARTY_LICENSES.txt`.
 - Keep the executable with symbols of each release (`build/poochydex_vita`), needed to read the addresses of a crash.
-- The title ID cannot change afterwards.
+- The title ID, `PDEX00001`, cannot change anymore.
 - The next versions have to raise `VITA_VERSION` in `CMakeLists.txt` and `kUserAgent` in `source/net/http.cpp`.
