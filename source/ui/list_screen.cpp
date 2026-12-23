@@ -37,6 +37,8 @@ constexpr float kScrollBarTouchMargin = 24;
 // Space on the right of the header for the position of the selected Pokemon.
 constexpr float kPositionWidth = 148;
 constexpr float kHeaderGap = 20;
+// Between the name of the selected Pokemon and the controls.
+constexpr float kFooterGap = 20;
 constexpr SDL_FRect kStatusArea = {kContentLeft, 0, kContentWidth - kPositionWidth - kHeaderGap,
                                    kHeaderHeight};
 // Puts the filters on the same baseline as the title, which has a bigger font.
@@ -46,12 +48,24 @@ constexpr float kSpinnerTop = 260;
 constexpr SDL_FRect kMessageArea = {kContentLeft, 380, kContentWidth, 40};
 constexpr SDL_FRect kFailureArea = {kContentLeft, 0, kContentWidth, gfx::kScreenHeight};
 
-const std::vector<Control> kControls = {
-   {texts::controls::kOpen, std::nullopt},
-   {texts::controls::kFilters, input::Action::OpenFilters},
-   {texts::controls::kPage, std::nullopt},
-   {texts::controls::kLanguage, input::Action::ToggleLanguage},
-};
+Control musicControl(const Settings &settings, bool isButtonBusy)
+{
+   using namespace texts::controls;
+   const input::Action action = input::Action::ToggleMusic;
+   if (isButtonBusy) return {settings.isMusicOn() ? kStopMusicByTouch : kPlayMusicByTouch, action};
+   return {settings.isMusicOn() ? kStopMusic : kPlayMusic, action};
+}
+
+std::vector<Control> availableControls(const Control &music)
+{
+   return {
+      {texts::controls::kOpen, std::nullopt},
+      {texts::controls::kFilters, input::Action::OpenFilters},
+      {texts::controls::kPage, std::nullopt},
+      music,
+      {texts::controls::kLanguage, input::Action::ToggleLanguage},
+   };
+}
 
 void addToSummary(std::string &summary, const std::string &item)
 {
@@ -106,8 +120,7 @@ void ListScreen::open()
 
 void ListScreen::update(input::Gamepad &gamepad, float elapsedSeconds)
 {
-   const bool canRetry = catalog.status() == api::CatalogStatus::Failed;
-   if (canRetry && gamepad.isPressed(input::Action::Retry)) catalog.startLoading();
+   if (canRetry() && gamepad.isPressed(input::Action::Retry)) catalog.startLoading();
    if (selection.isEmpty()) return;
 
    scroll.setRowCount(rowCount());
@@ -121,6 +134,11 @@ void ListScreen::update(input::Gamepad &gamepad, float elapsedSeconds)
    if (!isMovedByFinger) scroll.showRow(selectedRow());
    if (!isTouched) scroll.update(elapsedSeconds);
    if (isMovedByFinger) selectVisibleRow();
+}
+
+bool ListScreen::canRetry() const
+{
+   return catalog.status() == api::CatalogStatus::Failed;
 }
 
 void ListScreen::handleNavigation(const input::Gamepad &gamepad)
@@ -333,12 +351,16 @@ float ListScreen::drawStatus()
 void ListScreen::drawFooter()
 {
    const localization::Language language = settings.language();
-   drawFooterBar(renderer, touchButtons, kControls, language);
+   const Control music = musicControl(settings, canRetry());
+   const float controlsWidth =
+      drawFooterBar(renderer, touchButtons, availableControls(music), language);
    if (selection.isEmpty()) return;
 
+   SDL_FRect nameArea = kFooterContentArea;
+   nameArea.w -= controlsWidth + kFooterGap;
    const api::PokemonSummary &pokemon = selection.selected();
    renderer.drawText(formatNumber(pokemon.number) + "  " + pokemon.fullName.in(language),
-                     kFooterContentArea, gfx::FontSize::Medium, kTextColor);
+                     nameArea, gfx::FontSize::Medium, kTextColor);
 }
 
 } // namespace ui

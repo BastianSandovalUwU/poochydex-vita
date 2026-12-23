@@ -26,6 +26,11 @@ constexpr Text kForms = {"□: Forms", "□: Formas"};
 // Next to a speaker, without room for more.
 constexpr Text kCry = {"SELECT", "SELECT"};
 constexpr Text kBack = {"○: Back", "○: Volver"};
+constexpr Text kPlayMusic = {"□: Play music", "□: Poner música"};
+constexpr Text kStopMusic = {"□: Stop music", "□: Quitar música"};
+// While the button tries again after a failure, the music only has the touchscreen.
+constexpr Text kPlayMusicByTouch = {"Play music", "Poner música"};
+constexpr Text kStopMusicByTouch = {"Stop music", "Quitar música"};
 constexpr Text kLanguage = {"START: Español", "START: English"};
 
 } // namespace controls

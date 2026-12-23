@@ -18,7 +18,7 @@ DetailScreen::DetailScreen(gfx::Renderer &targetRenderer, gfx::TextureLoader &im
                            TouchButtons &screenButtons, const Settings &userSettings,
                            api::DetailLoader &pokemonDetailLoader,
                            api::EvolutionLoader &evolutionFamilyLoader,
-                           PokemonSelection &pokemonSelection)
+                           PokemonSelection &pokemonSelection, audio::Speaker &appSpeaker)
    : textureLoader(imageLoader),
      detailLoader(pokemonDetailLoader),
      evolutionLoader(evolutionFamilyLoader),
@@ -27,7 +27,8 @@ DetailScreen::DetailScreen(gfx::Renderer &targetRenderer, gfx::TextureLoader &im
      evolutionPanel(targetRenderer, imageLoader, screenButtons, userSettings,
                     evolutionFamilyLoader, pokemonSelection),
      formsPanel(targetRenderer, imageLoader, userSettings, pokemonSelection),
-     cryButton(targetRenderer, screenButtons, userSettings)
+     cryButton(targetRenderer, screenButtons, userSettings),
+     cryPlayer(appSpeaker)
 {
 }
 

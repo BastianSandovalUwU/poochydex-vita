@@ -14,6 +14,8 @@ namespace {
 
 constexpr const char *kSettingsPath = "settings.json";
 constexpr const char *kLanguageKey = "language";
+// The music is on until the user stops it.
+constexpr const char *kMusicOffKey = "musicOff";
 constexpr const char *kSpanishCode = "es";
 constexpr const char *kEnglishCode = "en";
 
@@ -24,13 +26,15 @@ Choices readSavedChoices()
    cache::readFile(kSettingsPath, savedJson);
    const json::ValuePointer root = json::parse(savedJson);
    const bool isEnglish = json::readString(root.get(), kLanguageKey) == kEnglishCode;
-   return {isEnglish ? Language::English : Language::Spanish};
+   return {isEnglish ? Language::English : Language::Spanish,
+           !json::readBoolean(root.get(), kMusicOffKey)};
 }
 
 void saveChoices(const Choices &choices)
 {
    const char *code = choices.language == Language::English ? kEnglishCode : kSpanishCode;
-   const json::ValuePointer root(json_pack("{s:s}", kLanguageKey, code));
+   const json::ValuePointer root(
+      json_pack("{s:s, s:b}", kLanguageKey, code, kMusicOffKey, !choices.isMusicOn));
    cache::writeFile(kSettingsPath, json::serialize(root.get()));
 }
 
@@ -57,10 +61,21 @@ Language Settings::language() const
    return choices.language;
 }
 
+bool Settings::isMusicOn() const
+{
+   return choices.isMusicOn;
+}
+
 void Settings::toggleLanguage()
 {
    choices.language =
       choices.language == Language::Spanish ? Language::English : Language::Spanish;
+   save();
+}
+
+void Settings::toggleMusic()
+{
+   choices.isMusicOn = !choices.isMusicOn;
    save();
 }
 

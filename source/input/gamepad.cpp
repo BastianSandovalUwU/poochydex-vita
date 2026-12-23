@@ -15,8 +15,8 @@ namespace {
 constexpr uint64_t kRepeatDelayMilliseconds = 350;
 constexpr uint64_t kRepeatIntervalMilliseconds = 90;
 
-// No screen uses both actions of a button, except the detail: it only opens the forms when there is
-// nothing to try again.
+// No screen uses two actions of a button at once: the forms of the detail and the music of the list
+// leave it when there is something to try again.
 constexpr ActionButtons kActionButtons[] = {
    {Action::MoveUp, SCE_CTRL_UP},
    {Action::MoveDown, SCE_CTRL_DOWN},
@@ -31,6 +31,7 @@ constexpr ActionButtons kActionButtons[] = {
    {Action::NextPicture, SCE_CTRL_TRIANGLE},
    {Action::ToggleLanguage, SCE_CTRL_START},
    {Action::ToggleForms, SCE_CTRL_SQUARE},
+   {Action::ToggleMusic, SCE_CTRL_SQUARE},
    {Action::PlayCry, SCE_CTRL_SELECT},
    {Action::Retry, SCE_CTRL_SQUARE},
    {Action::OpenFilters, SCE_CTRL_TRIANGLE},

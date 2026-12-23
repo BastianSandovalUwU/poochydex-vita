@@ -29,6 +29,8 @@ You need a PS Vita that runs homebrew, an internet connection, and the **correct
 
 The app opens on the list of all 1025 Pokémon, and each one has its own detail screen. The filters reduce the list to some generations, and add the Alola, Galar, Paldea, Hisui, Gigantamax, and Mega forms to it. The detail screen also shows the evolution family, with what each one needs to evolve, and the other forms of the Pokémon, and it plays the cry of each Pokémon when it is shown. Everything is saved on the memory card (`ux0:data/poochydex/`), so what has already been seen loads right away and also works offline.
 
+A quiet song plays in the background, and it goes down while a cry plays. □ in the list stops it and plays it again, and the choice is remembered. To hear your own music instead, save it as `music.ogg` (Ogg Vorbis) or `music.mp3` in `ux0:data/poochydex/`, up to 20 MB.
+
 It starts in Spanish. START switches between Spanish and English at any time, and the choice is remembered.
 
 | Control | In the list | In the filters | In the detail screen |
@@ -38,7 +40,7 @@ It starts in Spanish. START switches between Spanish and English at any time, an
 | ✕ | Open the selected Pokémon | Mark or unmark the filter | Show the evolutions; there and in the forms, open the selected one |
 | ○ | | Close the filters | Close the evolutions or the forms; back to the list |
 | △ | Open the filters | Close the filters | Next picture: Home model, shiny, Sugimori, Global Link |
-| □ | Try again after a connection error | Remove all the filters | Show or hide the other forms; try again after a connection error |
+| □ | Stop / play the music; try again after a connection error | Remove all the filters | Show or hide the other forms; try again after a connection error |
 | START | Spanish / English | Spanish / English | Spanish / English |
 | SELECT | | | Old cry; again, the current one |
 
@@ -62,4 +64,4 @@ The result is `build/poochydex_vita.vpk`.
 
 ## License
 
-[MIT](LICENSE) for the code of this project. The font is [M PLUS 1p](data/fonts/OFL.txt), under the SIL Open Font License, with a bigger ✕ (`tools/enlarge_cross.py`). The licenses of the libraries inside the app are in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt), which is also in the package. Pokémon names and images, including the icon and the pictures of the LiveArea, belong to their owners.
+[MIT](LICENSE) for the code of this project. The font is [M PLUS 1p](data/fonts/OFL.txt), under the SIL Open Font License, with a bigger ✕ (`tools/enlarge_cross.py`). The song is [Lofi Hip Hop Loop](https://opengameart.org/node/94031), by omfgdude, in the public domain (CC0). The licenses of the libraries inside the app are in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt), which is also in the package. Pokémon names and images, including the icon and the pictures of the LiveArea, belong to their owners.

@@ -13,6 +13,8 @@ namespace ui {
 // Plays the cries of the Pokemon in the detail.
 class CryPlayer {
 public:
+   explicit CryPlayer(audio::Speaker &appSpeaker);
+
    enum class State {
       Silent,
       Loading,
@@ -50,8 +52,8 @@ private:
 
    void play(const api::LoadedCry &cry);
 
+   audio::Speaker &speaker;
    api::CryLoader loader;
-   audio::Speaker speaker;
    State currentState = State::Silent;
    std::optional<WaitingCry> waitingCry;
    std::optional<api::CryKind> lastKind;

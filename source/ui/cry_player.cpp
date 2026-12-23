@@ -11,6 +11,11 @@ constexpr uint64_t kWaitMilliseconds = 400;
 
 } // namespace
 
+CryPlayer::CryPlayer(audio::Speaker &appSpeaker)
+   : speaker(appSpeaker)
+{
+}
+
 void CryPlayer::playNext(const std::string &pokeApiName)
 {
    if (currentState == State::Loading) return;

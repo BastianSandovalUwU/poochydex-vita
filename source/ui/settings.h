@@ -12,6 +12,7 @@ namespace ui {
 // What the user can choose, remembered on the memory card.
 struct Choices {
    localization::Language language = localization::Language::Spanish;
+   bool isMusicOn = true;
 };
 
 class Settings {
@@ -23,9 +24,11 @@ public:
    Settings &operator=(const Settings &) = delete;
 
    localization::Language language() const;
+   bool isMusicOn() const;
 
    // The changes are saved in the background.
    void toggleLanguage();
+   void toggleMusic();
 
 private:
    void save();

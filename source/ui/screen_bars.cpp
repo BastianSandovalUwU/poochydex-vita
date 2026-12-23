@@ -17,11 +17,11 @@ void drawHeaderBar(gfx::Renderer &renderer, const std::string &position)
                      gfx::TextAlignment::Right);
 }
 
-void drawFooterBar(gfx::Renderer &renderer, TouchButtons &touchButtons,
-                   const std::vector<Control> &controls, localization::Language language)
+float drawFooterBar(gfx::Renderer &renderer, TouchButtons &touchButtons,
+                    const std::vector<Control> &controls, localization::Language language)
 {
    renderer.fillRect({0, kFooterTop, gfx::kScreenWidth, kFooterHeight}, kPanelColor);
-   touchButtons.draw(controls, language, kFooterContentArea, gfx::TextAlignment::Right);
+   return touchButtons.draw(controls, language, kFooterContentArea, gfx::TextAlignment::Right);
 }
 
 } // namespace ui

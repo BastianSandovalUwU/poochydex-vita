@@ -2,10 +2,10 @@
 
 #include <algorithm>
 #include <cstdlib>
-#include <memory>
 
 #include <SDL.h>
 
+#include "audio/pointers.h"
 #include "decoders.h"
 
 namespace audio {
@@ -15,11 +15,6 @@ namespace {
 constexpr const char *kOggSignature = "OggS";
 constexpr const char *kWavSignature = "RIFF";
 constexpr int kChannelCount = 1;
-
-struct AudioStreamDeleter {
-   void operator()(SDL_AudioStream *stream) const { SDL_FreeAudioStream(stream); }
-};
-using AudioStreamPointer = std::unique_ptr<SDL_AudioStream, AudioStreamDeleter>;
 
 struct SoundFormat {
    SDL_AudioFormat sampleFormat = AUDIO_S16SYS;

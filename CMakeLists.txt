@@ -93,6 +93,7 @@ target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE third_party)
 
 target_sources(${PROJECT_NAME} PRIVATE
 	data/cacert.S
+	data/music.S
 	third_party/decoders.c
 	source/main.cpp
 	source/api/cry_loader.cpp
@@ -105,6 +106,9 @@ target_sources(${PROJECT_NAME} PRIVATE
 	source/api/pokemon_catalog.cpp
 	source/api/pokemon_detail.cpp
 	source/api/poochydex_api.cpp
+	source/audio/built_in_song.cpp
+	source/audio/music_stream.cpp
+	source/audio/song.cpp
 	source/audio/sound_decoder.cpp
 	source/audio/speaker.cpp
 	source/cache/sd_cache.cpp
@@ -152,10 +156,15 @@ target_sources(${PROJECT_NAME} PRIVATE
 # The warnings of the audio decoders are not ours to fix.
 set_source_files_properties(third_party/decoders.c PROPERTIES COMPILE_OPTIONS -w)
 
-# The certificates are included by the assembler, which does not tell CMake about them.
-set_source_files_properties(data/cacert.S PROPERTIES
+# The certificates and the song are included by the assembler, which does not tell CMake about them.
+set_source_files_properties(data/cacert.S data/music.S PROPERTIES
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/data"
+)
+set_source_files_properties(data/cacert.S PROPERTIES
 	OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/data/cacert.pem"
+)
+set_source_files_properties(data/music.S PROPERTIES
+	OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/data/music.ogg"
 )
 
 vita_create_self(${PROJECT_NAME}.self ${PROJECT_NAME})

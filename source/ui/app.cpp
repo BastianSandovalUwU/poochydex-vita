@@ -7,7 +7,7 @@ App::App(gfx::Renderer &renderer, gfx::TextureLoader &textures)
      listScreen(renderer, textures, touchButtons, settings, catalog, selection),
      filterPanel(renderer, touchButtons, settings, catalog, selection),
      detailScreen(renderer, textures, touchButtons, settings, detailLoader, evolutionLoader,
-                  selection)
+                  selection, speaker)
 {
    catalog.startLoading();
 }
@@ -27,6 +27,7 @@ void App::update(input::Gamepad &gamepad, float elapsedSeconds)
    }
    // A touch that began on one screen must not do anything on another one.
    if (openView != previousView) gamepad.discardTouch();
+   speaker.setMusicOn(settings.isMusicOn());
 }
 
 void App::retry(input::Gamepad &gamepad)
@@ -39,6 +40,9 @@ void App::retry(input::Gamepad &gamepad)
 void App::updateList(input::Gamepad &gamepad, float elapsedSeconds)
 {
    using input::Action;
+   // The same button tries again after a failure.
+   const bool isRetrying = listScreen.canRetry() && gamepad.isPressed(Action::Retry);
+   if (gamepad.isPressed(Action::ToggleMusic) && !isRetrying) settings.toggleMusic();
    listScreen.update(gamepad, elapsedSeconds);
    if (selection.isLoaded() && gamepad.isPressed(Action::OpenFilters)) {
       openView = View::Filters;

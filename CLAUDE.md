@@ -23,11 +23,11 @@ Native PS Vita port of Poochydex, with the design of the Wii U version (Poochyde
 
 ## Shared code
 
-The files shared with Poochydex U keep the same names and folders, so that a fix can be copied between both. Do not rename or move them. All of `api/`, `audio/`, `third_party/`, and most of `ui/` are identical: before changing one of those, think whether the change belongs in both repositories. In them, "the SD card" is the memory card.
+The files shared with Poochydex U keep the same names and folders, so that a fix can be copied between both. Do not rename or move them. All of `api/`, `audio/` (except `built_in_song.cpp`), `third_party/`, and most of `ui/` are identical: before changing one of those, think whether the change belongs in both repositories. In them, "the SD card" is the memory card.
 
 These are different on purpose:
 
-- **Platform:** `main.cpp`, `gfx/renderer`, `input/gamepad`, `net/http`, `net/network`, `platform/`, and `cache/sd_cache`. `net/certificates`, `net/host_addresses`, `data/cacert.S`, and `platform/{inet_pton,memory,openssl_locks}.cpp` only exist here.
+- **Platform:** `main.cpp`, `gfx/renderer`, `input/gamepad`, `net/http`, `net/network`, `platform/`, and `cache/sd_cache`. `net/certificates`, `net/host_addresses`, `data/{cacert,music}.S`, and `platform/{inet_pton,memory,openssl_locks}.cpp` only exist here.
 - **Without the TV and the other controllers:** `ui/app`, `ui/settings`, `ui/list_screen`, `ui/detail_screen`, `ui/touch_buttons`, `input/actions.h`, `localization/language.h`, and the names of the buttons in `localization/texts.h`.
 - **Sizes for a smaller screen:** the constants of `ui/screen_bars.h`, `ui/pokemon_card`, `ui/list_screen`, `ui/touch_buttons`, `ui/detail_card`, `ui/detail_view`, `ui/stats_table`, and `ui/evolution_panel`. The last one also puts the names of Eevee's family next to the icons, and `ui/detail_view` makes the longest abilities smaller. When copying a fix, keep what each repository has.
 

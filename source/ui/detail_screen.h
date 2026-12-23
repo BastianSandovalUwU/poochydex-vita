@@ -4,6 +4,7 @@
 
 #include "api/detail_loader.h"
 #include "api/evolution_loader.h"
+#include "audio/speaker.h"
 #include "gfx/renderer.h"
 #include "gfx/texture_loader.h"
 #include "input/gamepad.h"
@@ -25,7 +26,8 @@ public:
    DetailScreen(gfx::Renderer &targetRenderer, gfx::TextureLoader &imageLoader,
                 TouchButtons &screenButtons, const Settings &userSettings,
                 api::DetailLoader &pokemonDetailLoader,
-                api::EvolutionLoader &evolutionFamilyLoader, PokemonSelection &pokemonSelection);
+                api::EvolutionLoader &evolutionFamilyLoader, PokemonSelection &pokemonSelection,
+                audio::Speaker &appSpeaker);
 
    // Shows the selected Pokemon and plays its cry.
    void open();

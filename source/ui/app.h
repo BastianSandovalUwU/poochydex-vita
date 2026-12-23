@@ -3,6 +3,7 @@
 #include "api/detail_loader.h"
 #include "api/evolution_loader.h"
 #include "api/pokemon_catalog.h"
+#include "audio/speaker.h"
 #include "gfx/renderer.h"
 #include "gfx/texture_loader.h"
 #include "input/gamepad.h"
@@ -38,6 +39,7 @@ private:
    void updateDetail(input::Gamepad &gamepad);
 
    Settings settings;
+   audio::Speaker speaker;
    api::PokemonCatalog catalog;
    api::DetailLoader detailLoader;
    api::EvolutionLoader evolutionLoader;

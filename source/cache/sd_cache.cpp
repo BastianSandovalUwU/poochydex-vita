@@ -27,13 +27,14 @@ void initialize()
    }
 }
 
-bool readFile(const std::string &relativePath, std::string &contents)
+bool readFile(const std::string &relativePath, std::string &contents, size_t maximumBytes)
 {
    FILE *file = std::fopen(absolutePath(relativePath).c_str(), "rb");
    if (!file) return false;
 
    struct stat fileInfo;
-   bool succeeded = fstat(fileno(file), &fileInfo) == 0;
+   bool succeeded =
+      fstat(fileno(file), &fileInfo) == 0 && (uint64_t)fileInfo.st_size <= maximumBytes;
    if (succeeded) {
       contents.resize(fileInfo.st_size);
       succeeded = std::fread(&contents[0], 1, contents.size(), file) == contents.size();

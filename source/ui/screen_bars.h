@@ -26,8 +26,8 @@ std::string positionOf(const PokemonSelection &selection);
 // With the position of the Pokemon on the right.
 void drawHeaderBar(gfx::Renderer &renderer, const std::string &position);
 
-// With the available controls on the right.
-void drawFooterBar(gfx::Renderer &renderer, TouchButtons &touchButtons,
-                   const std::vector<Control> &controls, localization::Language language);
+// With the available controls on the right. Returns their width.
+float drawFooterBar(gfx::Renderer &renderer, TouchButtons &touchButtons,
+                    const std::vector<Control> &controls, localization::Language language);
 
 } // namespace ui

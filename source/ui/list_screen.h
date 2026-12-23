@@ -27,6 +27,9 @@ public:
    void update(input::Gamepad &gamepad, float elapsedSeconds);
    void draw();
 
+   // Whether the last download of the list failed.
+   bool canRetry() const;
+
 private:
    void handleNavigation(const input::Gamepad &gamepad);
    void movePage(int pageCount);
