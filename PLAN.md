@@ -56,10 +56,10 @@ There is only one set of button names, so `ButtonLayout` and the second text of 
 
 The screen has 5 inches and the GamePad 6.2, so everything would be 20 % smaller: a button at the bottom, with its touch margin, would go from 4.7 to 3.8 mm high.
 
-- **List:** proposal of 6 columns instead of 7, with the same 3 rows. Cards of 186x192 with a gap of 12 fill exactly the same grid as now (156x190 with a gap of 14), and leave room for bigger texts. It shows 18 Pokémon instead of 21.
-- **Fonts:** now 15, 17, 21, and 32. The same size in millimeters would be 19, 21, 26, and 40. The final ones are chosen on the console, between both.
+- **List:** 6 columns instead of 7, with the same 3 rows. Cards of 186x192 with a gap of 12 fill exactly the same grid as before (156x190 with a gap of 14), and leave room for bigger texts. It shows 18 Pokémon instead of 21.
+- **Fonts:** 17, 20, 24, and 36, instead of the 15, 17, 21, and 32 of the Wii U. The same size in millimeters would be 19, 21, 26, and 40, but then some names do not fit in their card. See "Stage 3".
 - **Sharp texts:** a text prepared for 1280x720 and shrunk to 0.75 looks blurry. `gfx::Renderer` has to open the fonts at 0.75 of their size and draw the result without scaling it. The screens do not notice it.
-- **Detail, filters, and evolutions:** same layout, with the bigger fonts. The evolution families with 4 rows are the tightest part.
+- **Detail, filters, and evolutions:** same layout, with the bigger fonts. The evolution families with 4 rows are the tightest part: their icons are smaller than on the Wii U.
 
 ## Risks
 
@@ -74,7 +74,7 @@ Found in the sources of VitaSDK and libcurl. Stage 1 already has the solutions o
 
 ## Font
 
-It needs a free one, because the app cannot count on the system font. M PLUS 1p and M PLUS Rounded 1c (OFL license) have everything: the accents, ♀, ♂, the arrows, −, and ✕ ○ △ □. Noto Sans and Nunito lack the symbols. Proposal: M PLUS 1p Medium, which takes 1.7 MB instead of 3.4.
+It needs a free one, because the app cannot count on the system font. M PLUS 1p and M PLUS Rounded 1c (OFL license) have everything: the accents, ♀, ♂, the arrows, −, and ✕ ○ △ □. Noto Sans and Nunito lack the symbols. Chosen: M PLUS 1p Medium, which takes 1.7 MB instead of 3.4. Its ✕ was made bigger in stage 3.
 
 ## Stages
 
@@ -82,14 +82,14 @@ Each one ends with a `.vpk` that the author tests. For now it is in Vita3K, so *
 
 - [ ] **Stage 1: minimal test.** A `.vpk` with only text that gets HTTPS and JSON from all the hosts, and then many icons from 4 threads at the same time. Works in Vita3K, also for the author, who asked to go on; only the console is missing. See "Stage 1".
 - [ ] **Stage 2: copy the code.** Works in Vita3K; only the console is missing. See "Stage 2". Bring the `source/` of Poochydex U without the second screen and the wireless controllers, and replace the parts of the table above. Remove `source/network_test/` and what `net/http` only has for it. **Done when** it builds without warnings and opens the list with its original sizes.
-- [ ] **Stage 3: list.** The 6 columns, the sizes of the texts and the buttons, and the speed. The font, the sharp texts, the buttons, the touchscreen, and the cache are already there since stage 2. **Done when** the scroll keeps 60 fps on the console, with the icons on the memory card, and the author accepts the sizes.
+- [ ] **Stage 3: list.** The sizes work in Vita3K; the speed and the opinion of the author on the console are missing. See "Stage 3". The 6 columns, the sizes of the texts and the buttons, and the speed. The font, the sharp texts, the buttons, the touchscreen, and the cache are already there since stage 2. **Done when** the scroll keeps 60 fps on the console, with the icons on the memory card, and the author accepts the sizes.
 - [ ] **Stage 4: detail, filters, and evolutions.** The same, with the biggest families and the longest texts in both languages.
 - [ ] **Stage 5: finish.** Suspension, no network, LiveArea, list of licenses (OpenSSL, the font, and the other versions of the libraries), and release.
 
 ## To decide
 
 - The title ID, before the first release: it cannot change afterwards.
-- 6 columns in the list instead of 7. It is decided on the console, in stage 3.
+- Whether the 6 columns and the sizes of stage 3 stay. It is decided on the console.
 - Whether the PlayStation TV is supported, which has no touchscreen. Everything can be done with the buttons, so it should work, but the author cannot promise it without testing it there.
 
 ## Stage 1
@@ -153,6 +153,27 @@ To see the pictures, a copy of the app has to draw on a surface with `SDL_Create
 - [ ] The second time it opens from the memory card, also without a network.
 - [ ] It goes on working after the console sleeps.
 
-### For stage 3
+## Stage 3
 
-- The ✕ of the font is smaller than ○ △ □.
+The sizes, on 2026-12-22. The fonts are the same for all the screens, so the detail, the filters, and the evolutions were adjusted too:
+
+- **Fonts:** 17, 20, 24, and 36, which are 13, 15, 18, and 27 pixels of the console. They are between 5 and 9 % smaller than on the GamePad, in millimeters, instead of 20 %. With 24, the widest name of the 1055 different ones takes 163 of the 174 of a card. With 26, five of them are cut.
+- **Buttons:** 40 high instead of 32. With their touch margin they take the 52 of the bar at the bottom: 4.5 mm, close to the 4.7 of the GamePad. The bar takes that room from the one at the top, which goes from 64 to 56, so the grid and the detail keep their height.
+- **Lines of a paragraph:** 1.25 times the size of the font, because the spacing of M PLUS is almost 1.5.
+- **✕:** the one of the font is smaller than ○ △ □, and its other crosses are too thick or too small. `tools/enlarge_cross.py` makes it 4/3 bigger inside the font. It is the only change in `data/fonts/MPLUS1p-Medium.ttf`, and the license allows it.
+- **Evolutions:** the families with one or two rows use the whole height of the panel, because Runerigus needs 4 lines. The cells are a bit wider, so that Hydrapple only needs 2.
+
+### Checked in Vita3K (2026-12-22)
+
+With scripted buttons and touches: the list, with forms and with the longest name (one of the Tauros from Paldea), the filters, the detail, no connection with a saved list, and the families of Eevee, Tyrogue, Applin, Yamask, and Nincada. Eevee and Applin also in English. 60 fps in every part, starting without any saved file, and the longest frame took 26 ms. The one of 230 ms of stage 2 did not happen again.
+
+### Still to check on the console
+
+- [ ] The texts can be read without effort, and the buttons can be tapped without looking for them.
+- [ ] 60 fps in the list, with the icons on the memory card and also the first time.
+- [ ] How many image workers and which processor speed are better. The emulator uses the power of the computer.
+
+### For stage 4
+
+- The icons of the families with 4 rows (only Eevee) are small. They could go next to the name instead of above it.
+- Check the conditions of all the families, not only the longest known ones, and the longest names of the abilities.

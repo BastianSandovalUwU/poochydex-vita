@@ -6,8 +6,8 @@ namespace ui {
 
 namespace {
 
-constexpr int kButtonHeight = 32;
-constexpr float kButtonPadding = 10;
+constexpr int kButtonHeight = 40;
+constexpr float kButtonPadding = 14;
 constexpr float kGap = 14;
 // The buttons are small for a finger. Their touch areas must not overlap.
 constexpr float kTouchMargin = 6;

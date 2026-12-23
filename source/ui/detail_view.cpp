@@ -37,7 +37,7 @@ constexpr float kEntryTextHeight = kEntryHeight - kEntryTextTop - kPanelLabelTop
 
 constexpr float kGenusGap = 20;
 // Puts the genus on the same baseline as the name, which has a bigger font.
-constexpr float kGenusDrop = 4;
+constexpr float kGenusDrop = 5;
 
 std::string abilityLabel(const api::PokemonAbility &ability, localization::Language language)
 {

@@ -17,7 +17,9 @@ constexpr int kConsoleHeight = 544;
 constexpr float kPixelsPerUnit = (float)kConsoleWidth / kScreenWidth;
 constexpr float kTopBorder = (kConsoleHeight - kScreenHeight * kPixelsPerUnit) / 2;
 constexpr const char *kEllipsis = "...";
-constexpr int kFontSizes[] = {15, 17, 21, 32};
+constexpr int kFontSizes[] = {17, 20, 24, 36};
+// Relative to the size of the font. Its own spacing, close to 1.5, takes too much room.
+constexpr float kLineSpacing = 1.25f;
 constexpr uint32_t kFramesToKeepUnusedText = 300;
 // Preparing many new texts at once would make the scroll stutter.
 constexpr uint64_t kTextMillisecondsPerFrame = 4;
@@ -107,9 +109,11 @@ bool Renderer::openFonts()
    if (TTF_Init() != 0) return false;
 
    for (int fontIndex = 0; fontIndex < kFontCount; ++fontIndex) {
-      fonts[fontIndex] = TTF_OpenFont(kFontFile, pixelsOf(kFontSizes[fontIndex]));
+      const int fontPixels = pixelsOf(kFontSizes[fontIndex]);
+      fonts[fontIndex] = TTF_OpenFont(kFontFile, fontPixels);
       if (!fonts[fontIndex]) return false;
       TTF_SetFontHinting(fonts[fontIndex], TTF_HINTING_LIGHT);
+      TTF_SetFontLineSkip(fonts[fontIndex], (int)std::lround(fontPixels * kLineSpacing));
    }
    return true;
 }

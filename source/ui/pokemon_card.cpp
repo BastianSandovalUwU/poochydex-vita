@@ -25,28 +25,28 @@ constexpr PokeballCard kCard = {{kMargin, kMargin, PokemonCard::kWidth, PokemonC
                                 kCornerRadius, kBandHeight, kButtonOuterRadius,
                                 kButtonInnerRadius};
 
-constexpr int kBadgeWidth = 74;
-constexpr int kBadgeHeight = 22;
+constexpr int kBadgeWidth = 87;
+constexpr int kBadgeHeight = 24;
 constexpr float kBadgeRadius = 6;
 constexpr float kBadgeGap = 4;
 constexpr TypeBadgeStyle kBadgeStyle = {kBadgeWidth, kBadgeHeight, kBadgeRadius, kBadgeGap,
                                         gfx::FontSize::Tiny};
 
-constexpr int kFormLabelWidth = 100;
-constexpr int kFormLabelHeight = 18;
-constexpr float kFormLabelTop = 30;
+constexpr int kFormLabelWidth = 116;
+constexpr int kFormLabelHeight = 22;
+constexpr float kFormLabelTop = 35;
 // Some of the colors of the labels are close to the red of the card.
 constexpr int kFormLabelBorder = 2;
 
 constexpr float kTextPadding = 6;
-constexpr float kNumberTop = 5;
-constexpr float kNumberHeight = 24;
+constexpr float kNumberTop = 4;
+constexpr float kNumberHeight = 28;
 constexpr float kIconCenterTop = 82;
-constexpr float kIconSize = 96;
-constexpr float kSelectedIconSize = 110;
-constexpr float kNameTop = 131;
-constexpr float kNameHeight = 26;
-constexpr float kTypesTop = 161;
+constexpr float kIconSize = 100;
+constexpr float kSelectedIconSize = 114;
+constexpr float kNameTop = 129;
+constexpr float kNameHeight = 32;
+constexpr float kTypesTop = 163;
 
 void paintHighlight(SDL_Surface *canvas)
 {

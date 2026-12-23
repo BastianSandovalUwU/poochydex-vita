@@ -12,8 +12,8 @@ namespace ui {
 // have a label with their group.
 class PokemonCard {
 public:
-   static constexpr int kWidth = 156;
-   static constexpr int kHeight = 190;
+   static constexpr int kWidth = 186;
+   static constexpr int kHeight = 192;
 
    PokemonCard(gfx::Renderer &targetRenderer, gfx::TextureLoader &iconLoader);
 

@@ -10,7 +10,7 @@
 |-------|-------------|--------|
 | 1 | HTTPS and JSON from all the hosts, also from several threads | ✅ Works in Vita3K, real hardware pending |
 | 2 | Code of the Wii U version | ✅ Works in Vita3K, real hardware pending |
-| 3 | Pokémon list: sizes and speed on the console | Not started |
+| 3 | Pokémon list: sizes and speed on the console | Sizes work in Vita3K, real hardware pending |
 | 4 | Detail, filters, and evolutions: the same | Not started |
 | 5 | Finish and release | Not started |
 
@@ -53,4 +53,4 @@ What the app saves is in `ux0:data/poochydex/`.
 
 ## License
 
-[MIT](LICENSE) for the code of this project. The font is [M PLUS 1p](data/fonts/OFL.txt), under the SIL Open Font License. Pokémon names and images belong to their owners.
+[MIT](LICENSE) for the code of this project. The font is [M PLUS 1p](data/fonts/OFL.txt), under the SIL Open Font License, with a bigger ✕ (`tools/enlarge_cross.py`). Pokémon names and images belong to their owners.

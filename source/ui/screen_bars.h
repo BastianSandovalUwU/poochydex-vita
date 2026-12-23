@@ -11,8 +11,8 @@
 // The bars at the top and at the bottom that all the screens have.
 namespace ui {
 
-constexpr int kHeaderHeight = 64;
-constexpr int kFooterHeight = 44;
+constexpr int kHeaderHeight = 56;
+constexpr int kFooterHeight = 52;
 constexpr int kFooterTop = gfx::kScreenHeight - kFooterHeight;
 
 constexpr float kContentLeft = 52;

@@ -13,9 +13,9 @@ namespace ui {
 
 namespace {
 
-constexpr int kColumnCount = 7;
+constexpr int kColumnCount = 6;
 constexpr int kVisibleRowCount = 3;
-constexpr int kCardGap = 14;
+constexpr int kCardGap = 12;
 constexpr int kColumnWidth = PokemonCard::kWidth + kCardGap;
 constexpr int kRowHeight = PokemonCard::kHeight + kCardGap;
 
@@ -35,12 +35,12 @@ constexpr SDL_FRect kScrollBarTrack = {kScrollBarLeft, kFirstRowTop, kScrollBarW
 constexpr float kScrollBarTouchMargin = 24;
 
 // Space on the right of the header for the position of the selected Pokemon.
-constexpr float kPositionWidth = 116;
+constexpr float kPositionWidth = 148;
 constexpr float kHeaderGap = 20;
 constexpr SDL_FRect kStatusArea = {kContentLeft, 0, kContentWidth - kPositionWidth - kHeaderGap,
                                    kHeaderHeight};
 // Puts the filters on the same baseline as the title, which has a bigger font.
-constexpr float kFilterSummaryDrop = 5;
+constexpr float kFilterSummaryDrop = 6;
 
 constexpr float kSpinnerTop = 260;
 constexpr SDL_FRect kMessageArea = {kContentLeft, 380, kContentWidth, 40};

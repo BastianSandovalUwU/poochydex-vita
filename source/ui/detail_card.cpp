@@ -18,7 +18,7 @@ constexpr PokeballCard kCard = {{0, 0, DetailCard::kWidth, DetailCard::kHeight},
                                 kCornerRadius, kBandHeight, kButtonOuterRadius,
                                 kButtonInnerRadius};
 
-constexpr int kBadgeWidth = 120;
+constexpr int kBadgeWidth = 130;
 constexpr int kBadgeHeight = 32;
 constexpr float kBadgeRadius = 8;
 constexpr float kBadgeGap = 8;

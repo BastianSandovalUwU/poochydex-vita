@@ -16,10 +16,10 @@ static_assert(std::size(texts::kStatNames) == api::kStatCount);
 constexpr float kPaddingLeft = 20;
 constexpr float kPaddingTop = 16;
 constexpr float kRowHeight = 37;
-constexpr float kLabelWidth = 110;
+constexpr float kLabelWidth = 120;
 constexpr float kValueWidth = 50;
-constexpr int kBarLeft = 200;
-constexpr int kBarWidth = 540;
+constexpr int kBarLeft = 212;
+constexpr int kBarWidth = 528;
 constexpr int kBarHeight = 14;
 constexpr int kBarDrop = 12;
 

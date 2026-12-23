@@ -27,8 +27,8 @@ constexpr SDL_FRect kFamilyArea = {kPanelArea.x, kPanelArea.y + kFamilyTop, kPan
                                    kPanelArea.h - kFamilyTop - kFamilyBottom};
 constexpr float kNoticeHeight = 50;
 
-constexpr int kCellWidth = 220;
-constexpr int kColumnGap = 36;
+constexpr int kCellWidth = 224;
+constexpr int kColumnGap = 32;
 
 // The more rows a family has, the smaller its cells are.
 struct CellSize {
@@ -36,7 +36,7 @@ struct CellSize {
    int height;
    float conditionHeight;
 };
-constexpr CellSize kCellSizes[] = {{2, 236, 66}, {3, 176, 44}, {4, 132, 42}};
+constexpr CellSize kCellSizes[] = {{2, 264, 90}, {3, 176, 47}, {4, 132, 47}};
 constexpr int kMaximumRows = 4;
 
 constexpr bool fitInArea()
@@ -51,8 +51,8 @@ static_assert(fitInArea());
 constexpr float kCellMargin = 4;
 constexpr float kCellRadius = 12;
 constexpr float kFocusWidth = 4;
-constexpr float kCellPadding = 8;
-constexpr float kNameHeight = 26;
+constexpr float kCellPadding = 4;
+constexpr float kNameHeight = 28;
 constexpr const char *kArrow = "→";
 
 SDL_FPoint centerOf(const SDL_FRect &area)
