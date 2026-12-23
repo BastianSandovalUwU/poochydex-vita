@@ -19,6 +19,7 @@ enum class Action {
    NextPicture,
    ToggleForms,
    PlayCry,
+   ChooseGame,
    ToggleLanguage,
    ToggleMusic,
    Retry,

@@ -3,6 +3,7 @@
 #include "localization/names.h"
 #include "localization/texts.h"
 #include "ui/failure_message.h"
+#include "ui/pokedex_entries.h"
 #include "ui/theme.h"
 
 namespace ui {
@@ -17,23 +18,19 @@ constexpr int kPanelWidth = DetailView::kPanelWidth;
 constexpr float kPanelRadius = 10;
 constexpr int kStatsHeight = 290;
 constexpr int kAbilitiesHeight = 92;
-constexpr int kEntryHeight = 166;
 constexpr SDL_FRect kStatsArea = {kPanelLeft, kContentTop, kPanelWidth, kStatsHeight};
 constexpr SDL_FRect kAbilitiesArea = {kPanelLeft, kStatsArea.y + kStatsHeight + kGap, kPanelWidth,
                                       kAbilitiesHeight};
-constexpr SDL_FRect kEntryArea = {kPanelLeft, kAbilitiesArea.y + kAbilitiesHeight + kGap,
-                                  kPanelWidth, kEntryHeight};
-static_assert(kEntryArea.y + kEntryHeight == kContentTop + DetailCard::kHeight);
+constexpr SDL_FRect kEntryArea = DetailView::kEntryArea;
+static_assert(kEntryArea.y == kAbilitiesArea.y + kAbilitiesHeight + kGap);
 static_assert(kContentTop + DetailCard::kHeight + kGap == kFooterTop);
 
-constexpr float kPanelPadding = 20;
-constexpr float kPanelLabelTop = 12;
-constexpr float kPanelLabelHeight = 26;
+constexpr float kPanelPadding = DetailView::kPanelPadding;
+constexpr float kPanelLabelTop = DetailView::kPanelLabelTop;
+constexpr float kPanelLabelHeight = DetailView::kPanelLabelHeight;
 constexpr float kAbilityWidth = 242;
 constexpr float kAbilityNameTop = 40;
 constexpr float kAbilityNameHeight = 36;
-constexpr float kEntryTextTop = 46;
-constexpr float kEntryTextHeight = kEntryHeight - kEntryTextTop - kPanelLabelTop;
 
 constexpr float kGenusGap = 20;
 // Puts the genus on the same baseline as the name, which has a bigger font.
@@ -60,14 +57,14 @@ DetailView::DetailView(gfx::Renderer &targetRenderer, gfx::TextureLoader &imageL
      statsBackground(targetRenderer.createRoundedRect(kPanelWidth, kStatsHeight, kPanelRadius)),
      abilitiesBackground(
         targetRenderer.createRoundedRect(kPanelWidth, kAbilitiesHeight, kPanelRadius)),
-     entryBackground(targetRenderer.createRoundedRect(kPanelWidth, kEntryHeight, kPanelRadius))
+     entryBackground(targetRenderer.createRoundedRect(kPanelWidth, (int)kEntryArea.h, kPanelRadius))
 {
 }
 
 void DetailView::draw(const api::PokemonSummary &pokemon, const std::string &position,
-                      PictureKind chosenPicture, const std::vector<Control> &controls)
+                      const DetailChoices &choices, const std::vector<Control> &controls)
 {
-   drawWithoutPanels(pokemon, position, chosenPicture, controls);
+   drawWithoutPanels(pokemon, position, choices.picture, controls);
    drawPanels();
    const localization::Language language = settings.language();
    const api::PokemonDetail *detail = detailLoader.find(pokemon.pokeApiName);
@@ -80,7 +77,7 @@ void DetailView::draw(const api::PokemonSummary &pokemon, const std::string &pos
    if (detail) {
       statsTable.draw(detail->stats, language, kStatsArea);
       drawAbilities(detail->abilities);
-      drawEntry(*detail);
+      drawEntry(*detail, choices.game);
    } else {
       drawFailureMessage(renderer, touchButtons, *failure, language, kStatsArea);
    }
@@ -145,18 +142,17 @@ void DetailView::drawAbilities(const std::vector<api::PokemonAbility> &abilities
    }
 }
 
-void DetailView::drawEntry(const api::PokemonDetail &detail)
+void DetailView::drawEntry(const api::PokemonDetail &detail, const std::string &chosenGame)
 {
-   const float left = kEntryArea.x + kPanelPadding;
-   const float width = kEntryArea.w - kPanelPadding * 2;
    const localization::Language language = settings.language();
-   const std::string game = localization::gameName(detail.entryGame.in(language), language);
-   renderer.drawText(texts::kPokedexEntry.in(language) + ("  -  " + game),
-                     {left, kEntryArea.y + kPanelLabelTop, width, kPanelLabelHeight},
+   const api::PokedexEntry *entry = findShownEntry(detail, language, chosenGame);
+   if (!entry) return;
+
+   const std::string game = localization::gameName(entry->game, language);
+   renderer.drawText(texts::kPokedexEntry.in(language) + ("  -  " + game), kEntryLabelArea,
                      gfx::FontSize::Small, kSecondaryTextColor);
-   renderer.drawParagraph(detail.entryText.in(language),
-                          {left, kEntryArea.y + kEntryTextTop, width, kEntryTextHeight},
-                          gfx::FontSize::Medium, kTextColor);
+   renderer.drawParagraph(entry->text.in(language), kEntryTextArea, gfx::FontSize::Medium,
+                          kTextColor);
 }
 
 } // namespace ui

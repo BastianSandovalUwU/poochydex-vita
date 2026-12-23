@@ -17,6 +17,41 @@ LocalizedText readText(json_t *textJson)
    return {json::readString(textJson, "english"), json::readString(textJson, "spanish")};
 }
 
+json_t *packEntries(const std::vector<PokedexEntry> &entries)
+{
+   json_t *entriesJson = json_array();
+   for (const PokedexEntry &entry : entries) {
+      json_array_append_new(entriesJson, json_pack("{s:s, s:o}", "game", entry.game.c_str(),
+                                                   "text", packText(entry.text)));
+   }
+   return entriesJson;
+}
+
+// In version 0.1.0 each language had the entry of its most recent game.
+std::vector<PokedexEntry> readOldEntries(json_t *detailJson)
+{
+   const LocalizedText game = readText(json_object_get(detailJson, "entryGame"));
+   const LocalizedText text = readText(json_object_get(detailJson, "entryText"));
+   if (game.english == game.spanish) return {{game.english, text}};
+   return {{game.english, {text.english, ""}}, {game.spanish, {"", text.spanish}}};
+}
+
+void readEntries(json_t *detailJson, PokemonDetail &detail)
+{
+   json_t *entriesJson = json_object_get(detailJson, "entries");
+   detail.hasAllEntries = json_is_array(entriesJson);
+   if (!detail.hasAllEntries) {
+      detail.entries = readOldEntries(detailJson);
+      return;
+   }
+   size_t entryIndex;
+   json_t *entryJson;
+   json_array_foreach(entriesJson, entryIndex, entryJson) {
+      detail.entries.push_back(
+         {json::readString(entryJson, "game"), readText(json_object_get(entryJson, "text"))});
+   }
+}
+
 json_t *packAbility(const PokemonAbility &ability)
 {
    return json_pack("{s:s, s:o, s:i, s:b}", "identifier", ability.identifier.c_str(), "name",
@@ -49,8 +84,7 @@ std::string serializeDetail(const PokemonDetail &detail)
    const json::ValuePointer root(json_object());
    json_object_set_new(root.get(), "name", packText(detail.name));
    json_object_set_new(root.get(), "genus", packText(detail.genus));
-   json_object_set_new(root.get(), "entryText", packText(detail.entryText));
-   json_object_set_new(root.get(), "entryGame", packText(detail.entryGame));
+   json_object_set_new(root.get(), "entries", packEntries(detail.entries));
    json_object_set_new(root.get(), "stats", stats);
    json_object_set_new(root.get(), "abilities", abilities);
    json_object_set_new(root.get(), "heightDecimeters", json_integer(detail.heightDecimeters));
@@ -67,8 +101,7 @@ std::optional<PokemonDetail> parseSavedDetail(const std::string &savedJson)
    PokemonDetail detail;
    detail.name = readText(json_object_get(root.get(), "name"));
    detail.genus = readText(json_object_get(root.get(), "genus"));
-   detail.entryText = readText(json_object_get(root.get(), "entryText"));
-   detail.entryGame = readText(json_object_get(root.get(), "entryGame"));
+   readEntries(root.get(), detail);
    detail.heightDecimeters = json::readInteger(root.get(), "heightDecimeters");
    detail.weightHectograms = json::readInteger(root.get(), "weightHectograms");
    for (int statIndex = 0; statIndex < kStatCount; ++statIndex) {

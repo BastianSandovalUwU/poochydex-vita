@@ -50,6 +50,7 @@ Buttons, by their position on the GamePad except for ✕ and ○:
 | L / R | Page in the list, previous and next Pokémon in the detail. The Vita has no ZL and ZR, and no screen uses both pairs |
 | Start | Language |
 | Select | Cry, in the detail (after version 0.1.0) |
+| D-pad down | Choose the game of the Pokédex entry, in the detail (after version 0.1.0) |
 
 There is only one set of button names, so `ButtonLayout` and the second text of `ButtonText` are not needed. "HOME: Exit" and the button of the TV leave the bottom bar, which gives room for bigger buttons.
 
@@ -378,3 +379,33 @@ The sound that SDL gives to the console was recorded and compared with the song.
 - [ ] The volume of the music next to the cries, on the speakers and with headphones.
 - [ ] What happens when the music of the system is already playing.
 - [ ] That it comes back after the console sleeps, and that it never cuts while many pictures load.
+
+## Pokédex entries of all the games
+
+Added on 2026-12-23, after version 0.1.0, here and in the Wii U version at the same time. The detail only had the most recent entry; the web app has all of them in a table.
+
+- **A panel with the list of games,** decided by the author, in the place of the ones of the detail. It has every game whose Pokédex has the Pokémon, from the oldest to the most recent one: 38 for Pikachu, and 15 for half of the species. It opens with ↓ on the D-pad, or by tapping the entry; the left stick does not open it. Pokémon with only one entry do not have the control.
+- **The entry of the marked game is below the list,** in the same place as in the detail. Moving to a game, or tapping it, is enough to choose it: ✕ and ○ close the panel, and both keep it.
+- **The choice stays when the Pokémon changes,** like the picture. The ones that are not in that game show their most recent entry, and the next one that is in it shows it again. It is forgotten when the app is closed.
+- **No new download:** PokéAPI sends all the entries in the response of the species, which the app already asked for. The details saved by version 0.1.0 only have the last one: they are shown at once, and completed when there is a connection. Without one, they stay as they are.
+- **The texts are cleaned** (`joinLines` in `api/pokeapi.cpp`): the old games split them in lines and pages, and also some of their words. In Spanish, "capu-" and "llo" become "capullo", but "casco-calavera" keeps its hyphen; in English, all the hyphens at the end of a line belong to the word. 11 Spanish texts still have a hyphen in the middle of a word, like "agi-tar": PokéAPI has them like that.
+- **The names of the 38 games** are the official ones, from the tables of PokéAPI, in `localization/names.cpp`.
+
+The new files are `ui/games_panel.{h,cpp}` and `ui/pokedex_entries.{h,cpp}`, the same in both repositories.
+
+### Checked in Vita3K (2026-12-23)
+
+| Check, with scripted buttons and touches | Result |
+|------------------------------------------|--------|
+| Pikachu: open the panel with a tap, tap a game, move, and close it | Correct |
+| The next Pokémon, the language, and the picture, with the panel open | It stays open, with the same game |
+| Wyrdeer, with one entry, and Gholdengo, with two | The first one has no control and ↓ does nothing; the second one shows both |
+| A detail saved by version 0.1.0, without a connection and then with it | Its only entry, and then all of them |
+| Without a connection, a Pokémon that is not saved, with the panel open | The error is in the panel, and the chosen game comes back with the next one that is saved |
+| Semaphores | 53 at most, and none refused |
+| The 33,604 texts of the 1025 species, in both languages, read by the code of the app on the Mac, against the tables of PokéAPI | All correct, in order, and the same after saving and reading them |
+| All those texts, measured with the font of the app | They fit in 3 lines or less |
+
+### Still to check on the console
+
+- [ ] That the games can be tapped with a finger when there are more than 24: their cells are the smallest of the app.

@@ -27,7 +27,7 @@ You need a PS Vita that runs homebrew, an internet connection, and the **correct
 | 4 | Detail, filters, and evolutions: the same | ✅ Done |
 | 5 | Sleep, LiveArea, licenses, and release | ✅ Done |
 
-The app opens on the list of all 1025 Pokémon, and each one has its own detail screen. The filters reduce the list to some generations, and add the Alola, Galar, Paldea, Hisui, Gigantamax, and Mega forms to it. The detail screen also shows the evolution family, with what each one needs to evolve, and the other forms of the Pokémon, and it plays the cry of each Pokémon when it is shown. Everything is saved on the memory card (`ux0:data/poochydex/`), so what has already been seen loads right away and also works offline.
+The app opens on the list of all 1025 Pokémon, and each one has its own detail screen. The filters reduce the list to some generations, and add the Alola, Galar, Paldea, Hisui, Gigantamax, and Mega forms to it. The detail screen also shows the evolution family, with what each one needs to evolve, and the other forms of the Pokémon. It has the Pokédex entries of all the games, and it plays the cry of each Pokémon when it is shown. Everything is saved on the memory card (`ux0:data/poochydex/`), so what has already been seen loads right away and also works offline.
 
 A quiet song plays in the background, and it goes down while a cry plays. □ in the list stops it and plays it again, and the choice is remembered. To hear your own music instead, save it as `music.ogg` (Ogg Vorbis) or `music.mp3` in `ux0:data/poochydex/`, up to 20 MB.
 
@@ -35,10 +35,10 @@ It starts in Spanish. START switches between Spanish and English at any time, an
 
 | Control | In the list | In the filters | In the detail screen |
 |---------|-------------|----------------|----------------------|
-| D-pad / left stick | Move the selection | Move between the filters | Left / right: previous / next Pokémon. With the evolutions or the forms open, move between them |
+| D-pad / left stick | Move the selection | Move between the filters | Left / right: previous / next Pokémon. Down, only on the D-pad: choose the game of the Pokédex entry. With the evolutions, the forms, or the games open, move between them |
 | L / R | Previous / next page | | Previous / next Pokémon |
-| ✕ | Open the selected Pokémon | Mark or unmark the filter | Show the evolutions; there and in the forms, open the selected one |
-| ○ | | Close the filters | Close the evolutions or the forms; back to the list |
+| ✕ | Open the selected Pokémon | Mark or unmark the filter | Show the evolutions; there and in the forms, open the selected one; in the games, go back to the detail |
+| ○ | | Close the filters | Close the evolutions, the forms, or the games; back to the list |
 | △ | Open the filters | Close the filters | Next picture: Home model, shiny, Sugimori, Global Link |
 | □ | Stop / play the music; try again after a connection error | Remove all the filters | Show or hide the other forms; try again after a connection error |
 | START | Spanish / English | Spanish / English | Spanish / English |

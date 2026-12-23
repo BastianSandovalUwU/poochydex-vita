@@ -1,6 +1,7 @@
 #include "detail_screen.h"
 
 #include "localization/texts.h"
+#include "ui/pokedex_entries.h"
 #include "ui/screen_bars.h"
 
 namespace ui {
@@ -20,6 +21,8 @@ DetailScreen::DetailScreen(gfx::Renderer &targetRenderer, gfx::TextureLoader &im
                            api::EvolutionLoader &evolutionFamilyLoader,
                            PokemonSelection &pokemonSelection, audio::Speaker &appSpeaker)
    : textureLoader(imageLoader),
+     touchButtons(screenButtons),
+     settings(userSettings),
      detailLoader(pokemonDetailLoader),
      evolutionLoader(evolutionFamilyLoader),
      selection(pokemonSelection),
@@ -27,6 +30,8 @@ DetailScreen::DetailScreen(gfx::Renderer &targetRenderer, gfx::TextureLoader &im
      evolutionPanel(targetRenderer, imageLoader, screenButtons, userSettings,
                     evolutionFamilyLoader, pokemonSelection),
      formsPanel(targetRenderer, imageLoader, userSettings, pokemonSelection),
+     gamesPanel(targetRenderer, screenButtons, userSettings, pokemonDetailLoader,
+                pokemonSelection),
      cryButton(targetRenderer, screenButtons, userSettings),
      cryPlayer(appSpeaker)
 {
@@ -80,7 +85,7 @@ void DetailScreen::update(input::Gamepad &gamepad)
 
    const api::PokemonSummary &pokemon = selection.selected();
    if (gamepad.isPressed(Action::NextPicture) && hasSeveralPictures(pokemon)) {
-      pictureKind = nextPicture(pokemon, pictureKind);
+      choices.picture = nextPicture(pokemon, choices.picture);
    }
    if (gamepad.isPressed(Action::Retry)) retryFailures();
 }
@@ -98,7 +103,11 @@ void DetailScreen::updatePanel(input::Gamepad &gamepad)
    }
    switch (shownPanel) {
    case Panel::None:
-      if (gamepad.isPressed(Action::Open)) openPanel(Panel::Evolutions);
+      if (gamepad.isPressed(Action::Open)) {
+         openPanel(Panel::Evolutions);
+      } else if (gamepad.isPressed(Action::ChooseGame) && canChooseGame()) {
+         openPanel(Panel::Games);
+      }
       break;
    case Panel::Evolutions:
       evolutionPanel.update(gamepad);
@@ -107,6 +116,10 @@ void DetailScreen::updatePanel(input::Gamepad &gamepad)
    case Panel::Forms:
       formsPanel.update(gamepad);
       if (gamepad.isPressed(Action::Open)) selection.selectForm(formsPanel.focusedName());
+      break;
+   case Panel::Games:
+      gamesPanel.update(gamepad, choices.game);
+      if (gamepad.isPressed(Action::Open)) shownPanel = Panel::None;
       break;
    }
 }
@@ -138,6 +151,12 @@ bool DetailScreen::canToggleForms() const
    return shownPanel == Panel::Forms || (hasForms() && !hasFailure());
 }
 
+bool DetailScreen::canChooseGame() const
+{
+   const api::PokemonDetail *detail = detailLoader.find(requestedName);
+   return detail && findEntries(*detail, settings.language()).size() > 1;
+}
+
 void DetailScreen::handleTouch(input::Gamepad &gamepad)
 {
    using input::Action;
@@ -148,6 +167,7 @@ void DetailScreen::handleTouch(input::Gamepad &gamepad)
    const bool isPictureTapped =
       touchScreen.isTapped(DetailView::kCardArea) && !cryButton.isTapped(gamepad);
    if (isPictureTapped) gamepad.press(Action::NextPicture);
+   if (touchScreen.isTapped(DetailView::kEntryArea)) gamepad.press(Action::ChooseGame);
 }
 
 void DetailScreen::updateCry(const input::Gamepad &gamepad)
@@ -174,7 +194,7 @@ void DetailScreen::requestDetails()
 void DetailScreen::preloadNeighborPictures()
 {
    const auto shownUrl = [this](const api::PokemonSummary &pokemon) {
-      return pictureUrl(pokemon, availablePicture(pokemon, pictureKind));
+      return pictureUrl(pokemon, availablePicture(pokemon, choices.picture));
    };
    if (!textureLoader.findLoaded(shownUrl(selection.selected()))) return;
    for (int distance : kPreloadedNeighbors) {
@@ -189,8 +209,11 @@ std::vector<Control> DetailScreen::availableControls() const
       {texts::controls::kPrevious, input::Action::PreviousPokemon},
       {texts::controls::kNext, input::Action::NextPokemon},
    };
-   // In a panel, ✕ opens the one that has the focus: it has to be tapped itself.
-   if (hasOpenPanel()) {
+   // In the evolutions and in the forms, ✕ opens the one that has the focus: it has to be tapped
+   // itself.
+   if (shownPanel == Panel::Games) {
+      controls.push_back({texts::controls::kChoose, input::Action::Open});
+   } else if (hasOpenPanel()) {
       controls.push_back({texts::controls::kOpen, std::nullopt});
    } else {
       controls.push_back({texts::controls::kEvolutions, input::Action::Open});
@@ -212,13 +235,19 @@ void DetailScreen::draw()
    const std::string position = positionOf(selection);
    const std::vector<Control> controls = availableControls();
    if (hasOpenPanel()) {
-      view.drawWithoutPanels(pokemon, position, pictureKind, controls);
+      view.drawWithoutPanels(pokemon, position, choices.picture, controls);
    } else {
-      view.draw(pokemon, position, pictureKind, controls);
+      view.draw(pokemon, position, choices, controls);
+      if (canChooseGame()) {
+         touchButtons.draw({{texts::controls::kChooseGame, input::Action::ChooseGame}},
+                           settings.language(), DetailView::kEntryLabelArea,
+                           gfx::TextAlignment::Right);
+      }
    }
    cryButton.draw(cryPlayer, {texts::controls::kCry, input::Action::PlayCry});
    if (shownPanel == Panel::Evolutions) evolutionPanel.draw();
    if (shownPanel == Panel::Forms) formsPanel.draw();
+   if (shownPanel == Panel::Games) gamesPanel.draw(choices.game);
    preloadNeighborPictures();
 }
 
@@ -227,9 +256,9 @@ bool DetailScreen::hasOpenPanel() const
    return shownPanel != Panel::None;
 }
 
-PictureKind DetailScreen::chosenPicture() const
+const DetailChoices &DetailScreen::chosen() const
 {
-   return pictureKind;
+   return choices;
 }
 
 } // namespace ui

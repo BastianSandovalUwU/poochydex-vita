@@ -25,6 +25,8 @@ constexpr Text kPicture = {"△: Image", "△: Imagen"};
 constexpr Text kForms = {"□: Forms", "□: Formas"};
 // Next to a speaker, without room for more.
 constexpr Text kCry = {"SELECT", "SELECT"};
+constexpr Text kChooseGame = {"↓: Choose game", "↓: Elegir juego"};
+constexpr Text kChoose = {"✕: Choose", "✕: Elegir"};
 constexpr Text kBack = {"○: Back", "○: Volver"};
 constexpr Text kPlayMusic = {"□: Play music", "□: Poner música"};
 constexpr Text kStopMusic = {"□: Stop music", "□: Quitar música"};
@@ -85,6 +87,9 @@ constexpr Text kWeight = {"Weight", "Peso"};
 constexpr Text kAbility = {"Ability", "Habilidad"};
 constexpr Text kHiddenAbility = {"Hidden ability", "Habilidad oculta"};
 constexpr Text kPokedexEntry = {"Pokédex entry", "Descripción Pokédex"};
+
+constexpr Text kChooseGame = {"Choose the game of the Pokédex entry",
+                              "Elige el juego de la descripción Pokédex"};
 
 constexpr Text kStatNames[] = {{"HP", "PS"},            {"Attack", "Ataque"},
                                {"Defense", "Defensa"},  {"Sp. Atk", "At. esp"},

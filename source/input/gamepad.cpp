@@ -33,6 +33,7 @@ constexpr ActionButtons kActionButtons[] = {
    {Action::ToggleForms, SCE_CTRL_SQUARE},
    {Action::ToggleMusic, SCE_CTRL_SQUARE},
    {Action::PlayCry, SCE_CTRL_SELECT},
+   {Action::ChooseGame, SCE_CTRL_DOWN},
    {Action::Retry, SCE_CTRL_SQUARE},
    {Action::OpenFilters, SCE_CTRL_TRIANGLE},
    {Action::MarkFilter, SCE_CTRL_CROSS},

@@ -13,7 +13,7 @@
 #include "ui/detail_view.h"
 #include "ui/evolution_panel.h"
 #include "ui/forms_panel.h"
-#include "ui/pokemon_pictures.h"
+#include "ui/games_panel.h"
 #include "ui/pokemon_selection.h"
 #include "ui/settings.h"
 #include "ui/touch_buttons.h"
@@ -38,8 +38,7 @@ public:
    void update(input::Gamepad &gamepad);
    void draw();
 
-   // It stays when the Pokemon changes, also for the ones that do not have it.
-   PictureKind chosenPicture() const;
+   const DetailChoices &chosen() const;
 
    // While there is one, going back only closes it.
    bool hasOpenPanel() const;
@@ -50,6 +49,7 @@ private:
       None,
       Evolutions,
       Forms,
+      Games,
    };
 
    void showSelected();
@@ -59,6 +59,7 @@ private:
    bool hasFailure() const;
    bool hasForms() const;
    bool canToggleForms() const;
+   bool canChooseGame() const;
    std::vector<Control> availableControls() const;
    void handleTouch(input::Gamepad &gamepad);
    void updateCry(const input::Gamepad &gamepad);
@@ -66,17 +67,20 @@ private:
    void preloadNeighborPictures();
 
    gfx::TextureLoader &textureLoader;
+   TouchButtons &touchButtons;
+   const Settings &settings;
    api::DetailLoader &detailLoader;
    api::EvolutionLoader &evolutionLoader;
    PokemonSelection &selection;
    DetailView view;
    EvolutionPanel evolutionPanel;
    FormsPanel formsPanel;
+   GamesPanel gamesPanel;
    CryButton cryButton;
    CryPlayer cryPlayer;
 
    std::string requestedName;
-   PictureKind pictureKind = PictureKind::Home;
+   DetailChoices choices;
    Panel shownPanel = Panel::None;
 };
 

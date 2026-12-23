@@ -1,6 +1,7 @@
 #pragma once
 
 #include <condition_variable>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -19,7 +20,7 @@ namespace api {
 
 // Loads the details of the Pokemon in the background. One thread reads the ones saved on the SD
 // card and another one downloads the rest from PokeAPI, so that a slow connection never delays
-// what is already saved. Loaded details stay in memory, about 1 KB each.
+// what is already saved. Loaded details stay in memory, about 4 KB each.
 class DetailLoader {
 public:
    DetailLoader();
@@ -45,24 +46,34 @@ private:
    enum class State {
       Unread,
       Unsaved,
+      // It can be shown, but PokeAPI has more.
+      Incomplete,
       Ready,
       Failed,
    };
 
    struct Entry {
       State state = State::Unread;
-      PokemonDetail detail;
+      std::unique_ptr<const PokemonDetail> detail;
+      // The incomplete one stays in memory, because its pointer can still be in use.
+      std::unique_ptr<const PokemonDetail> replacedDetail;
       std::optional<LoadFailure> failure;
    };
 
-   // Each thread works on the requested Pokemon that are in one state.
-   void runWorker(State pendingState);
-   std::optional<std::string> nextName(State state) const;
+   enum class Source {
+      SdCard,
+      PokeApi,
+   };
+
+   // Each thread loads the requested Pokemon from one source.
+   void runWorker(Source source);
+   static bool isPending(State state, Source source);
+   std::optional<std::string> nextName(Source source) const;
    State stateOf(const std::string &pokeApiName) const;
    void forgetFailures();
 
-   Entry readSaved(const std::string &pokeApiName) const;
-   Entry download(http::Client &client, const std::string &pokeApiName);
+   void readSaved(const std::string &pokeApiName);
+   void download(http::Client &client, const std::string &pokeApiName);
    bool downloadDetail(http::Client &client, const std::string &pokeApiName,
                        PokemonDetail &detail, std::optional<LoadFailure> &failure);
    bool connect();

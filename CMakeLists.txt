@@ -137,9 +137,11 @@ target_sources(${PROJECT_NAME} PRIVATE
 	source/ui/failure_message.cpp
 	source/ui/filter_panel.cpp
 	source/ui/forms_panel.cpp
+	source/ui/games_panel.cpp
 	source/ui/list_screen.cpp
 	source/ui/loading_spinner.cpp
 	source/ui/pokeball_card.cpp
+	source/ui/pokedex_entries.cpp
 	source/ui/pokemon_card.cpp
 	source/ui/pokemon_filter.cpp
 	source/ui/pokemon_labels.cpp

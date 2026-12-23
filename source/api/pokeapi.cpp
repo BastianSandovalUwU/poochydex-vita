@@ -1,7 +1,9 @@
 #include "pokeapi.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
+#include <iterator>
 #include <string_view>
 
 #include "api/json.h"
@@ -26,6 +28,11 @@ constexpr int kFirstForm = 10001;
 constexpr int kLastFormWithOldCry = 10024;
 constexpr std::string_view kMovesStart = "\"moves\":[";
 constexpr int kWholePercentage = 100;
+
+// Only seen at the end of a line.
+constexpr std::string_view kSoftHyphen = "\u00AD";
+// The only words of the Spanish entries that keep their hyphen at the end of a line.
+constexpr const char *kSpanishCompoundStarts[] = {"casco-", "súper-", "tipo-"};
 
 // The moves are most of the response, up to 700 KB, and are not used. Parsing them would need
 // several MB of memory. Their names and URLs never have brackets.
@@ -64,24 +71,78 @@ LocalizedText readTexts(json_t *entries, const char *textKey)
    return text;
 }
 
-// The games split the text in lines for their own screens.
-std::string joinLines(std::string text)
+bool isBlank(char character)
 {
-   std::replace(text.begin(), text.end(), '\n', ' ');
-   return text;
+   return character == ' ' || character == '\n' || character == '\f';
 }
 
-// The entries are sorted by game, so the last one in each language is the most recent.
-void readPokedexEntry(json_t *entries, PokemonDetail &detail)
+size_t skipBlanks(const std::string &text, size_t position)
+{
+   while (position < text.size() && isBlank(text[position])) ++position;
+   return position;
+}
+
+bool endsWith(const std::string &text, const std::string &ending)
+{
+   return text.size() >= ending.size() &&
+          text.compare(text.size() - ending.size(), ending.size(), ending) == 0;
+}
+
+// "capu-" and "llo" are one word, but "casco-" and "calavera" are two.
+bool isWordSplit(const std::string &textBefore, char nextCharacter)
+{
+   const bool isCompound =
+      std::any_of(std::begin(kSpanishCompoundStarts), std::end(kSpanishCompoundStarts),
+                  [&](const char *start) { return endsWith(textBefore, start); });
+   return !isCompound && !std::isupper((unsigned char)nextCharacter);
+}
+
+// The games split the text in lines and pages for their own screens, and also some of its words.
+std::string joinLines(const std::string &text, bool isSpanish)
+{
+   std::string joinedText;
+   size_t position = skipBlanks(text, 0);
+   while (position < text.size()) {
+      if (text.compare(position, kSoftHyphen.size(), kSoftHyphen) == 0) {
+         position = skipBlanks(text, position + kSoftHyphen.size());
+         continue;
+      }
+      if (!isBlank(text[position])) {
+         joinedText += text[position++];
+         continue;
+      }
+      position = skipBlanks(text, position);
+      if (position == text.size()) break;
+      if (!endsWith(joinedText, "-")) {
+         joinedText += ' ';
+      } else if (isSpanish && isWordSplit(joinedText, text[position])) {
+         joinedText.pop_back();
+      }
+   }
+   return joinedText;
+}
+
+// PokeAPI sorts them by game, and has one for each language.
+void readPokedexEntries(json_t *entriesJson, std::vector<PokedexEntry> &entries)
 {
    size_t entryIndex;
-   json_t *entry;
-   json_array_foreach(entries, entryIndex, entry) {
-      std::string *entryText = selectLanguage(entry, detail.entryText);
-      std::string *entryGame = selectLanguage(entry, detail.entryGame);
-      if (!entryText || !entryGame) continue;
-      *entryText = joinLines(json::readString(entry, "flavor_text"));
-      *entryGame = json::readString(json_object_get(entry, "version"), "name");
+   json_t *entryJson;
+   json_array_foreach(entriesJson, entryIndex, entryJson) {
+      LocalizedText text;
+      std::string *localizedText = selectLanguage(entryJson, text);
+      if (!localizedText) continue;
+      const bool isSpanish = localizedText == &text.spanish;
+      *localizedText = joinLines(json::readString(entryJson, "flavor_text"), isSpanish);
+
+      const std::string game = json::readString(json_object_get(entryJson, "version"), "name");
+      const auto gameEntry =
+         std::find_if(entries.begin(), entries.end(),
+                      [&](const PokedexEntry &entry) { return entry.game == game; });
+      if (gameEntry == entries.end()) {
+         entries.push_back({game, text});
+      } else {
+         *selectLanguage(entryJson, gameEntry->text) = *localizedText;
+      }
    }
 }
 
@@ -291,7 +352,7 @@ bool readSpecies(const std::string &responseBody, PokemonDetail &detail)
    const json::ValuePointer root = json::parse(responseBody);
    detail.name = readTexts(json_object_get(root.get(), "names"), "name");
    detail.genus = readTexts(json_object_get(root.get(), "genera"), "genus");
-   readPokedexEntry(json_object_get(root.get(), "flavor_text_entries"), detail);
+   readPokedexEntries(json_object_get(root.get(), "flavor_text_entries"), detail.entries);
    return !detail.name.english.empty();
 }
 
