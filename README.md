@@ -27,18 +27,18 @@ You need a PS Vita that runs homebrew, an internet connection, and the **correct
 | 4 | Detail, filters, and evolutions: the same | ✅ Done |
 | 5 | Sleep, LiveArea, licenses, and release | ✅ Done |
 
-The app opens on the list of all 1025 Pokémon, and each one has its own detail screen. The filters reduce the list to some generations, and add the Alola, Galar, Paldea, Hisui, Gigantamax, and Mega forms to it. The detail screen also shows the evolution family, with what each one needs to evolve. Everything is saved on the memory card (`ux0:data/poochydex/`), so what has already been seen loads right away and also works offline.
+The app opens on the list of all 1025 Pokémon, and each one has its own detail screen. The filters reduce the list to some generations, and add the Alola, Galar, Paldea, Hisui, Gigantamax, and Mega forms to it. The detail screen also shows the evolution family, with what each one needs to evolve, and the other forms of the Pokémon. Everything is saved on the memory card (`ux0:data/poochydex/`), so what has already been seen loads right away and also works offline.
 
 It starts in Spanish. START switches between Spanish and English at any time, and the choice is remembered.
 
 | Control | In the list | In the filters | In the detail screen |
 |---------|-------------|----------------|----------------------|
-| D-pad / left stick | Move the selection | Move between the filters | Left / right: previous / next Pokémon. With the evolutions open, move between them |
+| D-pad / left stick | Move the selection | Move between the filters | Left / right: previous / next Pokémon. With the evolutions or the forms open, move between them |
 | L / R | Previous / next page | | Previous / next Pokémon |
-| ✕ | Open the selected Pokémon | Mark or unmark the filter | Show the evolutions; there, open the selected one |
-| ○ | | Close the filters | Close the evolutions; back to the list |
+| ✕ | Open the selected Pokémon | Mark or unmark the filter | Show the evolutions; there and in the forms, open the selected one |
+| ○ | | Close the filters | Close the evolutions or the forms; back to the list |
 | △ | Open the filters | Close the filters | Next picture: Home model, shiny, Sugimori, Global Link |
-| □ | Try again after a connection error | Remove all the filters | Try again after a connection error |
+| □ | Try again after a connection error | Remove all the filters | Show or hide the other forms; try again after a connection error |
 | START | Spanish / English | Spanish / English | Spanish / English |
 
 Everything can also be done with the touchscreen. The PS button goes to the LiveArea, where the app is closed by peeling off its page.

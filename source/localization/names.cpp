@@ -128,6 +128,120 @@ constexpr SpecialFormName kSpecialFormNames[] = {
     {"Gigantamax Single Strike Urshifu", "Urshifu Estilo Brusco Gigamax"}},
    {"urshifu-rapid-strike-gmax",
     {"Gigantamax Rapid Strike Urshifu", "Urshifu Estilo Fluido Gigamax"}},
+   {"darmanitan-galar-zen",
+    {"Galarian Darmanitan (Zen Mode)", "Darmanitan de Galar (Modo Daruma)"}},
+   {"meowstic-male-mega", {"Mega Meowstic (Male)", "Mega-Meowstic (Macho)"}},
+   {"meowstic-female-mega", {"Mega Meowstic (Female)", "Mega-Meowstic (Hembra)"}},
+   {"magearna-original-mega",
+    {"Mega Magearna (Original Color)", "Mega-Magearna (Color Vetusto)"}},
+   {"tatsugiri-curly-mega", {"Mega Tatsugiri (Curly Form)", "Mega-Tatsugiri (Forma Curvada)"}},
+   {"tatsugiri-droopy-mega",
+    {"Mega Tatsugiri (Droopy Form)", "Mega-Tatsugiri (Forma Lánguida)"}},
+   {"tatsugiri-stretchy-mega",
+    {"Mega Tatsugiri (Stretchy Form)", "Mega-Tatsugiri (Forma Recta)"}},
+};
+
+// The forms that belong to no filter of the list. Most of the names do not say the species.
+constexpr SpecialFormName kOtherFormNames[] = {
+   {"pikachu-original-cap", {"Original Cap", "Gorra Original"}},
+   {"pikachu-hoenn-cap", {"Hoenn Cap", "Gorra Hoenn"}},
+   {"pikachu-sinnoh-cap", {"Sinnoh Cap", "Gorra Sinnoh"}},
+   {"pikachu-unova-cap", {"Unova Cap", "Gorra Teselia"}},
+   {"pikachu-kalos-cap", {"Kalos Cap", "Gorra Kalos"}},
+   {"pikachu-alola-cap", {"Alola Cap", "Gorra Alola"}},
+   {"pikachu-partner-cap", {"Partner Cap", "Gorra Compañero"}},
+   {"pikachu-world-cap", {"World Cap", "Gorra Trotamundos"}},
+   {"castform-sunny", {"Sunny Form", "Forma Sol"}},
+   {"castform-rainy", {"Rainy Form", "Forma Lluvia"}},
+   {"castform-snowy", {"Snowy Form", "Forma Nieve"}},
+   {"kyogre-primal", {"Primal Kyogre", "Kyogre Primigenio"}},
+   {"groudon-primal", {"Primal Groudon", "Groudon Primigenio"}},
+   {"deoxys-attack", {"Attack Forme", "Forma Ataque"}},
+   {"deoxys-defense", {"Defense Forme", "Forma Defensa"}},
+   {"deoxys-speed", {"Speed Forme", "Forma Velocidad"}},
+   {"wormadam-sandy", {"Sandy Cloak", "Tronco Arena"}},
+   {"wormadam-trash", {"Trash Cloak", "Tronco Basura"}},
+   {"rotom-heat", {"Heat Rotom", "Rotom Calor"}},
+   {"rotom-wash", {"Wash Rotom", "Rotom Lavado"}},
+   {"rotom-frost", {"Frost Rotom", "Rotom Frío"}},
+   {"rotom-fan", {"Fan Rotom", "Rotom Ventilador"}},
+   {"rotom-mow", {"Mow Rotom", "Rotom Corte"}},
+   {"dialga-origin", {"Origin Forme", "Forma Origen"}},
+   {"palkia-origin", {"Origin Forme", "Forma Origen"}},
+   {"giratina-origin", {"Origin Forme", "Forma Origen"}},
+   {"shaymin-sky", {"Sky Forme", "Forma Cielo"}},
+   {"basculin-blue-striped", {"Blue-Striped Form", "Forma Raya Azul"}},
+   {"basculin-white-striped", {"White-Striped Form", "Forma Raya Blanca"}},
+   {"darmanitan-zen", {"Zen Mode", "Modo Daruma"}},
+   {"tornadus-therian", {"Therian Forme", "Forma Tótem"}},
+   {"thundurus-therian", {"Therian Forme", "Forma Tótem"}},
+   {"landorus-therian", {"Therian Forme", "Forma Tótem"}},
+   {"kyurem-black", {"Black Kyurem", "Kyurem Negro"}},
+   {"kyurem-white", {"White Kyurem", "Kyurem Blanco"}},
+   {"keldeo-resolute", {"Resolute Form", "Forma Brío"}},
+   {"meloetta-pirouette", {"Pirouette Forme", "Forma Danza"}},
+   {"greninja-ash", {"Ash-Greninja", "Forma Ash"}},
+   {"floette-eternal", {"Eternal Flower", "Flor Eterna"}},
+   {"meowstic-female", {"Female", "Hembra"}},
+   {"aegislash-blade", {"Blade Forme", "Forma Filo"}},
+   {"pumpkaboo-small", {"Small Size", "Tamaño Pequeño"}},
+   {"pumpkaboo-large", {"Large Size", "Tamaño Grande"}},
+   {"pumpkaboo-super", {"Super Size", "Tamaño Extragrande"}},
+   {"gourgeist-small", {"Small Size", "Tamaño Pequeño"}},
+   {"gourgeist-large", {"Large Size", "Tamaño Grande"}},
+   {"gourgeist-super", {"Super Size", "Tamaño Extragrande"}},
+   {"zygarde-complete", {"Complete Forme", "Forma Completa"}},
+   {"zygarde-10", {"10% Forme", "Forma 10 %"}},
+   {"hoopa-unbound", {"Hoopa Unbound", "Hoopa Desatado"}},
+   {"oricorio-pom-pom", {"Pom-Pom Style", "Estilo Animado"}},
+   {"oricorio-pau", {"Pa’u Style", "Estilo Plácido"}},
+   {"oricorio-sensu", {"Sensu Style", "Estilo Refinado"}},
+   {"lycanroc-midnight", {"Midnight Form", "Forma Nocturna"}},
+   {"lycanroc-dusk", {"Dusk Form", "Forma Crepuscular"}},
+   {"wishiwashi-school", {"School Form", "Forma Banco"}},
+   {"minior-red", {"Red Core", "Núcleo Rojo"}},
+   {"minior-orange", {"Orange Core", "Núcleo Naranja"}},
+   {"minior-yellow", {"Yellow Core", "Núcleo Amarillo"}},
+   {"minior-green", {"Green Core", "Núcleo Verde"}},
+   {"minior-blue", {"Blue Core", "Núcleo Azul"}},
+   {"minior-indigo", {"Indigo Core", "Núcleo Añil"}},
+   {"minior-violet", {"Violet Core", "Núcleo Violeta"}},
+   {"mimikyu-busted", {"Busted Form", "Forma Descubierta"}},
+   {"necrozma-dusk", {"Dusk Mane", "Melena Crepuscular"}},
+   {"necrozma-dawn", {"Dawn Wings", "Alas del Alba"}},
+   {"necrozma-ultra", {"Ultra Necrozma", "Ultra-Necrozma"}},
+   {"magearna-original", {"Original Color", "Color Vetusto"}},
+   {"cramorant-gulping", {"Gulping Form", "Forma Tragatodo"}},
+   {"cramorant-gorging", {"Gorging Form", "Forma Engulletodo"}},
+   {"toxtricity-low-key", {"Low Key Form", "Forma Grave"}},
+   {"eiscue-noice", {"Noice Face", "Cara Deshielo"}},
+   {"indeedee-female", {"Female", "Hembra"}},
+   {"morpeko-hangry", {"Hangry Mode", "Forma Voraz"}},
+   {"zacian-crowned", {"Crowned Sword", "Espada Suprema"}},
+   {"zamazenta-crowned", {"Crowned Shield", "Escudo Supremo"}},
+   {"eternatus-eternamax", {"Eternamax", "Dinamax Infinito"}},
+   {"urshifu-rapid-strike", {"Rapid Strike Style", "Estilo Fluido"}},
+   {"zarude-dada", {"Dada", "Papá"}},
+   {"calyrex-ice", {"Ice Rider", "Jinete Glacial"}},
+   {"calyrex-shadow", {"Shadow Rider", "Jinete Espectral"}},
+   {"ursaluna-bloodmoon", {"Bloodmoon", "Luna Carmesí"}},
+   {"basculegion-female", {"Female", "Hembra"}},
+   {"enamorus-therian", {"Therian Forme", "Forma Tótem"}},
+   {"oinkologne-female", {"Female", "Hembra"}},
+   {"maushold-family-of-three", {"Family of Three", "Familia de Tres"}},
+   {"squawkabilly-blue-plumage", {"Blue Plumage", "Plumaje Azul"}},
+   {"squawkabilly-yellow-plumage", {"Yellow Plumage", "Plumaje Amarillo"}},
+   {"squawkabilly-white-plumage", {"White Plumage", "Plumaje Blanco"}},
+   {"palafin-hero", {"Hero Form", "Forma Heroica"}},
+   {"tatsugiri-droopy", {"Droopy Form", "Forma Lánguida"}},
+   {"tatsugiri-stretchy", {"Stretchy Form", "Forma Recta"}},
+   {"dudunsparce-three-segment", {"Three-Segment Form", "Forma Trinodular"}},
+   {"gimmighoul-roaming", {"Roaming Form", "Forma Andante"}},
+   {"ogerpon-wellspring-mask", {"Wellspring Mask", "Máscara Fuente"}},
+   {"ogerpon-hearthflame-mask", {"Hearthflame Mask", "Máscara Horno"}},
+   {"ogerpon-cornerstone-mask", {"Cornerstone Mask", "Máscara Cimiento"}},
+   {"terapagos-terastal", {"Terastal Form", "Forma Teracristal"}},
+   {"terapagos-stellar", {"Stellar Form", "Forma Astral"}},
 };
 
 struct IdentifiedName {
@@ -268,6 +382,13 @@ std::string finalLetter(const std::string &identifier)
    return endsWithLetter ? capitalizeWords(identifier.substr(lastDash)) : "";
 }
 
+// "Attack Forme" -> "Deoxys Attack Forme". "Heat Rotom" already has the name of its species.
+std::string joinFormName(const std::string &speciesName, const std::string &formName)
+{
+   const bool hasSpeciesName = formName.find(speciesName) != std::string::npos;
+   return hasSpeciesName ? formName : speciesName + " " + formName;
+}
+
 } // namespace
 
 LocalizedText pokemonName(const std::string &identifier)
@@ -285,6 +406,13 @@ FormName formName(const std::string &identifier, const LocalizedText &speciesNam
    for (const SpecialFormName &entry : kSpecialFormNames) {
       if (identifier == entry.identifier) {
          return {shortName, {entry.name.english, entry.name.spanish}};
+      }
+   }
+   for (const SpecialFormName &entry : kOtherFormNames) {
+      if (identifier == entry.identifier) {
+         return {speciesName,
+                 {joinFormName(speciesName.english, entry.name.english),
+                  joinFormName(speciesName.spanish, entry.name.spanish)}};
       }
    }
    for (const FormNamePattern &pattern : kFormNamePatterns) {

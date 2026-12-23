@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace api {
 
@@ -14,7 +15,20 @@ struct KnownForm {
    const char *type2;
 };
 
-// Returns nullptr when the form is not in the table.
+// The forms that belong to no filter of the list, like "rotom-heat".
+struct OtherForm {
+   int speciesNumber;
+   KnownForm form;
+};
+
+// Without the ones that look the same as another one, like the totems, and the ones that have no
+// Home model.
+const std::vector<OtherForm> &otherForms();
+
+// Returns nullptr when the form is in no table.
 const KnownForm *findKnownForm(const std::string &identifier);
+
+// PokeAPI has the shiny Home model of all the other forms.
+bool hasShinyModel(const KnownForm &form);
 
 } // namespace api

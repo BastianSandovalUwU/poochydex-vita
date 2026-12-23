@@ -63,12 +63,13 @@ void App::updateDetail(input::Gamepad &gamepad)
 {
    // A list that arrives while the detail is open can leave the filter without matches.
    const bool isLeaving =
-      gamepad.isPressed(input::Action::Back) && !detailScreen.hasOpenEvolutions();
+      gamepad.isPressed(input::Action::Back) && !detailScreen.hasOpenPanel();
    if (!selection.isEmpty() && !isLeaving) {
       detailScreen.update(gamepad);
       return;
    }
    openView = View::List;
+   selection.returnToList();
    listScreen.open();
 }
 

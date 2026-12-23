@@ -1,5 +1,6 @@
 #include "poochydex_api.h"
 
+#include <algorithm>
 #include <cstring>
 #include <iterator>
 
@@ -75,17 +76,18 @@ void completeForm(PokemonSummary &pokemon, const KnownForm &knownForm)
    }
    if (pokemon.iconUrl.empty()) pokemon.iconUrl = iconUrl(knownForm.pokeApiNumber);
    if (pokemon.homeUrl.empty()) pokemon.homeUrl = modelUrl(knownForm.pokeApiNumber);
-   if (pokemon.homeShinyUrl.empty()) {
+   if (pokemon.homeShinyUrl.empty() && hasShinyModel(knownForm)) {
       pokemon.homeShinyUrl = shinyModelUrl(knownForm.pokeApiNumber);
    }
 }
 
-PokemonSummary readForm(json_t *formJson, const std::string &identifier,
-                        const PokemonSummary &species)
+// Adds what the PoochyDex API does not say about a form.
+PokemonSummary describeForm(PokemonSummary pokemon, const std::string &identifier,
+                            const PokemonSummary &species)
 {
-   PokemonSummary pokemon = readSummary(formJson);
+   pokemon.number = species.number;
    pokemon.generationId = species.generationId;
-   pokemon.formGroup = findFormGroup(identifier);
+   pokemon.isForm = true;
 
    localization::FormName formName = localization::formName(identifier, species.name);
    pokemon.name = std::move(formName.shortName);
@@ -148,10 +150,28 @@ std::vector<PokemonSummary> parsePokemonForms(const std::string &responseBody,
       const std::string identifier = json::readString(formJson, kNameKey);
       const PokemonSummary *species =
          findSpecies(speciesList, json::readInteger(formJson, "number"));
-      if (!species || !findFormGroup(identifier)) continue;
-      forms.push_back(readForm(formJson, identifier, *species));
+      const std::optional<FormGroup> formGroup = findFormGroup(identifier);
+      if (!species || (!formGroup && !findKnownForm(identifier))) continue;
+      forms.push_back(describeForm(readSummary(formJson), identifier, *species));
+      forms.back().formGroup = formGroup;
    }
    return forms;
+}
+
+std::vector<PokemonSummary> makeMissingForms(const std::vector<PokemonSummary> &parsedForms,
+                                             const std::vector<PokemonSummary> &speciesList)
+{
+   std::vector<PokemonSummary> missingForms;
+   for (const OtherForm &otherForm : otherForms()) {
+      const std::string pokeApiName = std::to_string(otherForm.form.pokeApiNumber);
+      const bool isParsed = std::any_of(
+         parsedForms.begin(), parsedForms.end(),
+         [&](const PokemonSummary &parsedForm) { return parsedForm.pokeApiName == pokeApiName; });
+      const PokemonSummary *species = findSpecies(speciesList, otherForm.speciesNumber);
+      if (isParsed || !species) continue;
+      missingForms.push_back(describeForm({}, otherForm.form.identifier, *species));
+   }
+   return missingForms;
 }
 
 } // namespace api

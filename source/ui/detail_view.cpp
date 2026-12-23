@@ -103,7 +103,7 @@ void DetailView::drawHeader(const api::PokemonSummary &pokemon, const api::Pokem
    const localization::Language language = settings.language();
    // PokeAPI only has the name of the species.
    const localization::LocalizedText &name =
-      detail && !pokemon.formGroup ? detail->name : pokemon.fullName;
+      detail && !pokemon.isForm ? detail->name : pokemon.fullName;
    drawHeaderBar(renderer, position);
    const float nameWidth =
       renderer.drawText(name.in(language), kHeaderContentArea, gfx::FontSize::Large, kTextColor);

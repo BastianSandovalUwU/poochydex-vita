@@ -46,7 +46,7 @@ Buttons, by their position on the GamePad except for ✕ and ○:
 | D-pad, left stick | Move |
 | ✕ / ○ | Open or mark / back |
 | △ | Filters in the list, next picture in the detail (only shiny until version 0.1.0) |
-| □ | Try again, clear the filters |
+| □ | Try again, clear the filters, other forms in the detail (after version 0.1.0) |
 | L / R | Page in the list, previous and next Pokémon in the detail. The Vita has no ZL and ZR, and no screen uses both pairs |
 | Start | Language |
 
@@ -284,3 +284,32 @@ The new files are `ui/pokemon_pictures.{h,cpp}`, the same in both repositories.
 ### Still to check on the console
 
 - [ ] How long an artwork takes to appear, and whether the change of Pokémon stays smooth meanwhile.
+
+## Other forms
+
+Added on 2026-12-23, after version 0.1.0, here and in the Wii U version at the same time. It is the "Varieties" section of the web app: the detail shows the species and all its alternate forms, and any of them can be opened.
+
+- **A panel in the place of the ones of the detail,** like the evolutions. It opens and closes with □, and ✕ or a tap opens a form. The panel stays open, so that the forms can be compared. The button only appears when the Pokémon has other forms, and changing to one that has none closes the panel.
+- **The same button tries again after a connection error,** which goes first: while there is an error in the detail, the button of the forms is not there.
+- **99 more forms than the ones of the filters** (Rotom, Deoxys, Giratina, the caps of Pikachu...), decided by the author. They only appear in this panel: the list and its filters are the same as before. They are `otherForms()` in `api/known_forms.cpp`, with the pictures and types of PokéAPI. When the Poochydex API has one of them, its data goes first; today it has 5.
+- **Left out on purpose:** the forms that look the same as another one (the totems, the meteors of Minior in other colors, Zygarde with Power Construct...) and 16 without a Home model, like the cosplay Pikachu and the builds of Koraidon and Miraidon. The web app shows many of them with a placeholder picture.
+- **Opening a form does not change the filters.** `PokemonSelection` can show a Pokémon that the filter hides, and the list keeps its species selected. The previous and next ones are the neighbors of that species.
+- **Names:** the ones of PokéAPI, which lacks 15 in Spanish. 13 of those were taken from the community (WikiDex and Pokémon GO Hub), and the females of Basculegion and Oinkologne are called like the ones that PokéAPI does have. All are in `localization/names.cpp`, like the rest.
+- **Seven caps of Pikachu only have the Home model,** so there the button of the pictures disappears.
+
+The size of the cells depends on how many forms there are: from 2 to 6 in most cases, 8 for Minior, and 10 for Pikachu. The new files are `ui/forms_panel.{h,cpp}`, the same in both repositories.
+
+### Checked in Vita3K (2026-12-23)
+
+| Check, with scripted buttons | Result |
+|------------------------------|--------|
+| Charizard, Tauros, Oricorio, and Pikachu: open the panel, move, and open a form | Correct |
+| The longest name, "Tauros de Paldea (Variedad Combatiente)" | It fits in the title and in its cell |
+| Without a network, a Pokémon that is not saved | □ tries again, and the button of the forms is not there |
+| All the species with the code of the app, on a desktop build | 213 have other forms, no form is repeated, and all have a name, a type, and a Home model |
+| 6000 random steps over the selection, the filters, and the forms, on the same build | No errors |
+| The 297 pictures of the 99 forms, asked to PokéAPI | All exist, except the 7 shiny caps already left out |
+
+### Still to check on the console
+
+- [ ] How long the models of the panel take to appear, and whether moving stays smooth meanwhile.

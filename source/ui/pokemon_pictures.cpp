@@ -27,4 +27,9 @@ PictureKind nextPicture(const api::PokemonSummary &pokemon, PictureKind chosenKi
    return PictureKind::Home;
 }
 
+bool hasSeveralPictures(const api::PokemonSummary &pokemon)
+{
+   return nextPicture(pokemon, PictureKind::Home) != PictureKind::Home;
+}
+
 } // namespace ui

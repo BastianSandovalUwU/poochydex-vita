@@ -1,5 +1,8 @@
 #include "known_forms.h"
 
+#include <algorithm>
+#include <iterator>
+
 namespace api {
 
 namespace {
@@ -58,7 +61,6 @@ constexpr KnownForm kKnownForms[] = {
    {"rattata-alola", 10091, "Dark", "Normal"},
    {"raticate-alola", 10092, "Dark", "Normal"},
    {"raticate-totem-alola", 10093, "Dark", "Normal"},
-   {"pikachu-alola-cap", 10099, "Electric", ""},
    {"raichu-alola", 10100, "Electric", "Psychic"},
    {"sandshrew-alola", 10101, "Ice", "Steel"},
    {"sandslash-alola", 10102, "Ice", "Steel"},
@@ -202,14 +204,136 @@ constexpr KnownForm kKnownForms[] = {
    {"meowstic-female-mega", 10326, "Psychic", ""},
 };
 
+// Sorted by the number of their species. Taken from the same files. The ones that have a Home model
+// are in https://github.com/PokeAPI/sprites/tree/master/sprites/pokemon/other/home
+constexpr OtherForm kOtherForms[] = {
+   {25, {"pikachu-original-cap", 10094, "Electric", ""}},
+   {25, {"pikachu-hoenn-cap", 10095, "Electric", ""}},
+   {25, {"pikachu-sinnoh-cap", 10096, "Electric", ""}},
+   {25, {"pikachu-unova-cap", 10097, "Electric", ""}},
+   {25, {"pikachu-kalos-cap", 10098, "Electric", ""}},
+   {25, {"pikachu-alola-cap", 10099, "Electric", ""}},
+   {25, {"pikachu-partner-cap", 10148, "Electric", ""}},
+   {25, {"pikachu-world-cap", 10160, "Electric", ""}},
+   {351, {"castform-sunny", 10013, "Fire", ""}},
+   {351, {"castform-rainy", 10014, "Water", ""}},
+   {351, {"castform-snowy", 10015, "Ice", ""}},
+   {382, {"kyogre-primal", 10077, "Water", ""}},
+   {383, {"groudon-primal", 10078, "Ground", "Fire"}},
+   {386, {"deoxys-attack", 10001, "Psychic", ""}},
+   {386, {"deoxys-defense", 10002, "Psychic", ""}},
+   {386, {"deoxys-speed", 10003, "Psychic", ""}},
+   {413, {"wormadam-sandy", 10004, "Bug", "Ground"}},
+   {413, {"wormadam-trash", 10005, "Bug", "Steel"}},
+   {479, {"rotom-heat", 10008, "Electric", "Fire"}},
+   {479, {"rotom-wash", 10009, "Electric", "Water"}},
+   {479, {"rotom-frost", 10010, "Electric", "Ice"}},
+   {479, {"rotom-fan", 10011, "Electric", "Flying"}},
+   {479, {"rotom-mow", 10012, "Electric", "Grass"}},
+   {483, {"dialga-origin", 10245, "Steel", "Dragon"}},
+   {484, {"palkia-origin", 10246, "Water", "Dragon"}},
+   {487, {"giratina-origin", 10007, "Ghost", "Dragon"}},
+   {492, {"shaymin-sky", 10006, "Grass", "Flying"}},
+   {550, {"basculin-blue-striped", 10016, "Water", ""}},
+   {550, {"basculin-white-striped", 10247, "Water", ""}},
+   {555, {"darmanitan-zen", 10017, "Fire", "Psychic"}},
+   {641, {"tornadus-therian", 10019, "Flying", ""}},
+   {642, {"thundurus-therian", 10020, "Electric", "Flying"}},
+   {645, {"landorus-therian", 10021, "Ground", "Flying"}},
+   {646, {"kyurem-black", 10022, "Dragon", "Ice"}},
+   {646, {"kyurem-white", 10023, "Dragon", "Ice"}},
+   {647, {"keldeo-resolute", 10024, "Water", "Fighting"}},
+   {648, {"meloetta-pirouette", 10018, "Normal", "Fighting"}},
+   {658, {"greninja-ash", 10117, "Water", "Dark"}},
+   {670, {"floette-eternal", 10061, "Fairy", ""}},
+   {678, {"meowstic-female", 10025, "Psychic", ""}},
+   {681, {"aegislash-blade", 10026, "Steel", "Ghost"}},
+   {710, {"pumpkaboo-small", 10027, "Ghost", "Grass"}},
+   {710, {"pumpkaboo-large", 10028, "Ghost", "Grass"}},
+   {710, {"pumpkaboo-super", 10029, "Ghost", "Grass"}},
+   {711, {"gourgeist-small", 10030, "Ghost", "Grass"}},
+   {711, {"gourgeist-large", 10031, "Ghost", "Grass"}},
+   {711, {"gourgeist-super", 10032, "Ghost", "Grass"}},
+   {718, {"zygarde-complete", 10120, "Dragon", "Ground"}},
+   {718, {"zygarde-10", 10181, "Dragon", "Ground"}},
+   {720, {"hoopa-unbound", 10086, "Psychic", "Dark"}},
+   {741, {"oricorio-pom-pom", 10123, "Electric", "Flying"}},
+   {741, {"oricorio-pau", 10124, "Psychic", "Flying"}},
+   {741, {"oricorio-sensu", 10125, "Ghost", "Flying"}},
+   {745, {"lycanroc-midnight", 10126, "Rock", ""}},
+   {745, {"lycanroc-dusk", 10152, "Rock", ""}},
+   {746, {"wishiwashi-school", 10127, "Water", ""}},
+   {774, {"minior-red", 10136, "Rock", "Flying"}},
+   {774, {"minior-orange", 10137, "Rock", "Flying"}},
+   {774, {"minior-yellow", 10138, "Rock", "Flying"}},
+   {774, {"minior-green", 10139, "Rock", "Flying"}},
+   {774, {"minior-blue", 10140, "Rock", "Flying"}},
+   {774, {"minior-indigo", 10141, "Rock", "Flying"}},
+   {774, {"minior-violet", 10142, "Rock", "Flying"}},
+   {778, {"mimikyu-busted", 10143, "Ghost", "Fairy"}},
+   {800, {"necrozma-dusk", 10155, "Psychic", "Steel"}},
+   {800, {"necrozma-dawn", 10156, "Psychic", "Ghost"}},
+   {800, {"necrozma-ultra", 10157, "Psychic", "Dragon"}},
+   {801, {"magearna-original", 10147, "Steel", "Fairy"}},
+   {845, {"cramorant-gulping", 10182, "Flying", "Water"}},
+   {845, {"cramorant-gorging", 10183, "Flying", "Water"}},
+   {849, {"toxtricity-low-key", 10184, "Electric", "Poison"}},
+   {875, {"eiscue-noice", 10185, "Ice", ""}},
+   {876, {"indeedee-female", 10186, "Psychic", "Normal"}},
+   {877, {"morpeko-hangry", 10187, "Electric", "Dark"}},
+   {888, {"zacian-crowned", 10188, "Fairy", "Steel"}},
+   {889, {"zamazenta-crowned", 10189, "Fighting", "Steel"}},
+   {890, {"eternatus-eternamax", 10190, "Poison", "Dragon"}},
+   {892, {"urshifu-rapid-strike", 10191, "Fighting", "Water"}},
+   {893, {"zarude-dada", 10192, "Dark", "Grass"}},
+   {898, {"calyrex-ice", 10193, "Psychic", "Ice"}},
+   {898, {"calyrex-shadow", 10194, "Psychic", "Ghost"}},
+   {901, {"ursaluna-bloodmoon", 10272, "Ground", "Normal"}},
+   {902, {"basculegion-female", 10248, "Water", "Ghost"}},
+   {905, {"enamorus-therian", 10249, "Fairy", "Flying"}},
+   {916, {"oinkologne-female", 10254, "Normal", ""}},
+   {925, {"maushold-family-of-three", 10257, "Normal", ""}},
+   {931, {"squawkabilly-blue-plumage", 10260, "Normal", "Flying"}},
+   {931, {"squawkabilly-yellow-plumage", 10261, "Normal", "Flying"}},
+   {931, {"squawkabilly-white-plumage", 10262, "Normal", "Flying"}},
+   {964, {"palafin-hero", 10256, "Water", ""}},
+   {978, {"tatsugiri-droopy", 10258, "Dragon", "Water"}},
+   {978, {"tatsugiri-stretchy", 10259, "Dragon", "Water"}},
+   {982, {"dudunsparce-three-segment", 10255, "Normal", ""}},
+   {999, {"gimmighoul-roaming", 10263, "Ghost", ""}},
+   {1017, {"ogerpon-wellspring-mask", 10273, "Grass", "Water"}},
+   {1017, {"ogerpon-hearthflame-mask", 10274, "Grass", "Fire"}},
+   {1017, {"ogerpon-cornerstone-mask", 10275, "Grass", "Rock"}},
+   {1024, {"terapagos-terastal", 10276, "Normal", ""}},
+   {1024, {"terapagos-stellar", 10277, "Normal", ""}},
+};
+
+// The caps of Pikachu, except "pikachu-partner-cap".
+constexpr int kFormsWithoutShinyModel[] = {10094, 10095, 10096, 10097, 10098, 10099, 10160};
+
 } // namespace
+
+const std::vector<OtherForm> &otherForms()
+{
+   static const std::vector<OtherForm> forms(std::begin(kOtherForms), std::end(kOtherForms));
+   return forms;
+}
 
 const KnownForm *findKnownForm(const std::string &identifier)
 {
    for (const KnownForm &form : kKnownForms) {
       if (identifier == form.identifier) return &form;
    }
+   for (const OtherForm &otherForm : kOtherForms) {
+      if (identifier == otherForm.form.identifier) return &otherForm.form;
+   }
    return nullptr;
+}
+
+bool hasShinyModel(const KnownForm &form)
+{
+   return std::find(std::begin(kFormsWithoutShinyModel), std::end(kFormsWithoutShinyModel),
+                    form.pokeApiNumber) == std::end(kFormsWithoutShinyModel);
 }
 
 } // namespace api

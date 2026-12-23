@@ -125,6 +125,7 @@ target_sources(${PROJECT_NAME} PRIVATE
 	source/ui/evolution_panel.cpp
 	source/ui/failure_message.cpp
 	source/ui/filter_panel.cpp
+	source/ui/forms_panel.cpp
 	source/ui/list_screen.cpp
 	source/ui/loading_spinner.cpp
 	source/ui/pokeball_card.cpp

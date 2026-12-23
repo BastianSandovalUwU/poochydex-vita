@@ -35,6 +35,7 @@ void PokemonSelection::replaceList(std::vector<api::PokemonSummary> newList)
 void PokemonSelection::setFilter(const PokemonFilter &newFilter)
 {
    currentFilter = newFilter;
+   isOutsideList = false;
    applyFilter();
 }
 
@@ -45,6 +46,7 @@ const PokemonFilter &PokemonSelection::filter() const
 
 void PokemonSelection::select(int pokemonIndex)
 {
+   isOutsideList = false;
    selectedIndex = std::clamp(pokemonIndex, 0, count() - 1);
    chosenPosition = visiblePositions[selectedIndex];
 }
@@ -54,8 +56,39 @@ void PokemonSelection::selectSpecies(int number)
    const api::PokemonSummary *pokemon = species(number);
    if (!pokemon) return;
    chosenPosition = (int)(pokemon - allPokemon.data());
+   isOutsideList = false;
    if (!currentFilter.accepts(*pokemon)) currentFilter = {};
    applyFilter();
+}
+
+void PokemonSelection::selectForm(const std::string &pokeApiName)
+{
+   const auto form = std::find_if(allPokemon.begin(), allPokemon.end(),
+                                  [&](const api::PokemonSummary &pokemon) {
+                                     return pokemon.pokeApiName == pokeApiName;
+                                  });
+   if (form == allPokemon.end()) return;
+   chosenPosition = (int)(form - allPokemon.begin());
+   isOutsideList = !currentFilter.accepts(*form);
+   applyFilter();
+}
+
+void PokemonSelection::returnToList()
+{
+   if (isOutsideList && !isEmpty()) select(selectedIndex);
+}
+
+std::vector<const api::PokemonSummary *> PokemonSelection::formsOf(int number) const
+{
+   std::vector<const api::PokemonSummary *> forms;
+   const api::PokemonSummary *firstForm = species(number);
+   if (!firstForm) return forms;
+   const api::PokemonSummary *listEnd = allPokemon.data() + allPokemon.size();
+   for (const api::PokemonSummary *form = firstForm; form != listEnd; ++form) {
+      if (form->number != number) break;
+      forms.push_back(form);
+   }
+   return forms;
 }
 
 const api::PokemonSummary *PokemonSelection::species(int number) const
@@ -101,7 +134,7 @@ const api::PokemonSummary &PokemonSelection::at(int pokemonIndex) const
 
 const api::PokemonSummary &PokemonSelection::selected() const
 {
-   return at(selectedIndex);
+   return isOutsideList ? allPokemon[chosenPosition] : at(selectedIndex);
 }
 
 const api::PokemonSummary *PokemonSelection::neighbor(int distance) const
@@ -117,7 +150,11 @@ void PokemonSelection::applyFilter()
    for (int position = 0; position < (int)allPokemon.size(); ++position) {
       if (currentFilter.accepts(allPokemon[position])) visiblePositions.push_back(position);
    }
-   selectedIndex = closestIndexTo(chosenPosition);
+   int listPosition = chosenPosition;
+   if (isOutsideList) {
+      listPosition = (int)(species(allPokemon[chosenPosition].number) - allPokemon.data());
+   }
+   selectedIndex = closestIndexTo(listPosition);
 }
 
 int PokemonSelection::closestIndexTo(int position) const

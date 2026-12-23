@@ -25,7 +25,8 @@ bool PokemonFilter::hasForms(api::FormGroup group) const
 bool PokemonFilter::accepts(const api::PokemonSummary &pokemon) const
 {
    const bool isGenerationAccepted = generations.none() || hasGeneration(pokemon.generationId);
-   return isGenerationAccepted && (!pokemon.formGroup || hasForms(*pokemon.formGroup));
+   if (!pokemon.isForm) return isGenerationAccepted;
+   return isGenerationAccepted && pokemon.formGroup && hasForms(*pokemon.formGroup);
 }
 
 } // namespace ui

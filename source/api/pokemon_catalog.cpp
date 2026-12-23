@@ -116,7 +116,9 @@ void PokemonCatalog::publishList()
 {
    std::vector<PokemonSummary> pokemonList = speciesList;
    std::vector<PokemonSummary> forms = parsePokemonForms(formsJson, speciesList);
+   std::vector<PokemonSummary> missingForms = makeMissingForms(forms, speciesList);
    std::move(forms.begin(), forms.end(), std::back_inserter(pokemonList));
+   std::move(missingForms.begin(), missingForms.end(), std::back_inserter(pokemonList));
    std::stable_sort(pokemonList.begin(), pokemonList.end(),
                     [](const PokemonSummary &first, const PokemonSummary &second) {
                        return first.number < second.number;

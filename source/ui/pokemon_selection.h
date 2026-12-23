@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "api/poochydex_api.h"
@@ -23,6 +24,16 @@ public:
    // Selects the common form of the species. When the filter hides it, the filter is removed.
    void selectSpecies(int number);
 
+   // Shows a form of the selected Pokemon, even when the filter hides it. In that case, the list
+   // keeps its species selected.
+   void selectForm(const std::string &pokeApiName);
+
+   // Leaves a form that the filter hides.
+   void returnToList();
+
+   // The species and its alternate forms. Does not depend on the filter.
+   std::vector<const api::PokemonSummary *> formsOf(int number) const;
+
    // Returns nullptr when it is not in the list. Does not depend on the filter.
    const api::PokemonSummary *species(int number) const;
 
@@ -36,6 +47,7 @@ public:
    bool isEmpty() const;
 
    int count() const;
+   // The position in the list, which is the one of the species for a form that is not there.
    int index() const;
    const api::PokemonSummary &at(int pokemonIndex) const;
    const api::PokemonSummary &selected() const;
@@ -54,6 +66,8 @@ private:
    int selectedIndex = 0;
    // Position in allPokemon, even if the filter hides it now.
    int chosenPosition = 0;
+   // The chosen one is a form that the filter hides.
+   bool isOutsideList = false;
 };
 
 } // namespace ui

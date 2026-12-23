@@ -48,7 +48,7 @@ The same as in Poochydex U:
 - **The screens are drawn in 1280x720,** and `gfx::Renderer` reduces them to 960x540. Only the renderer knows the pixels of the console: it prepares the texts with them, so that they stay sharp. The touch panel uses `gfx::positionOfPixel`.
 - **The font sizes are shared by all the screens** (`kFontSizes` in `gfx/renderer.cpp`). After changing them, check the longest texts, listed in "Stage 3" and "Stage 4" of PLAN.md.
 - **`data/fonts/MPLUS1p-Medium.ttf` is not the original:** `tools/enlarge_cross.py` made its ✕ bigger. Run it again if the font is updated.
-- **A button can have two actions** (`input/gamepad.cpp`) only when no screen uses both.
+- **A button can have two actions** (`input/gamepad.cpp`) only when no screen uses both. The exception is □ in the detail: it opens the forms, unless there is something to try again.
 - **Never block the main loop.** Network, files, and image decoding run on worker threads. Only the main thread draws and creates textures.
 - **Do not remove `_pthread_stack_default_user`** (`source/platform/memory.cpp`): without it the threads get a minimal stack, too small for TLS and the image decoders.
 - **Do not remove `source/platform/inet_pton.cpp`:** without it, libcurl can take the names of the hosts for addresses, and every HTTPS request fails (seen in Vita3K).

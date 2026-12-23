@@ -25,4 +25,7 @@ PictureKind availablePicture(const api::PokemonSummary &pokemon, PictureKind cho
 // Home model follows the last one.
 PictureKind nextPicture(const api::PokemonSummary &pokemon, PictureKind chosenKind);
 
+// A few forms only have the Home model.
+bool hasSeveralPictures(const api::PokemonSummary &pokemon);
+
 } // namespace ui

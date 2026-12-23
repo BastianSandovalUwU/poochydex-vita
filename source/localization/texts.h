@@ -22,6 +22,7 @@ constexpr Text kClose = {"○: Close", "○: Cerrar"};
 constexpr Text kPrevious = {"L: Previous", "L: Anterior"};
 constexpr Text kNext = {"R: Next", "R: Siguiente"};
 constexpr Text kPicture = {"△: Image", "△: Imagen"};
+constexpr Text kForms = {"□: Forms", "□: Formas"};
 constexpr Text kBack = {"○: Back", "○: Volver"};
 constexpr Text kLanguage = {"START: Español", "START: English"};
 
@@ -77,6 +78,7 @@ constexpr Text kStatNames[] = {{"HP", "PS"},            {"Attack", "Ataque"},
                                {"Sp. Def", "Def. esp"}, {"Speed", "Velocidad"}};
 constexpr Text kStatTotal = {"Total", "Total"};
 
+constexpr Text kForms = {"Forms", "Formas"};
 constexpr Text kEvolutionChain = {"Evolution chain", "Cadena evolutiva"};
 constexpr Text kNoEvolutions = {"This Pokémon does not evolve", "Este Pokémon no evoluciona"};
 

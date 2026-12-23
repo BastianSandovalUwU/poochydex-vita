@@ -18,7 +18,7 @@ public:
    bool hasForms(api::FormGroup group) const;
 
    // With no generation marked, all of them are accepted. The forms are only accepted when their
-   // group is marked, and never replace their species.
+   // group is marked, and never replace their species. The ones in no group are never accepted.
    bool accepts(const api::PokemonSummary &pokemon) const;
 
 private:

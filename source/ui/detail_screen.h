@@ -9,6 +9,7 @@
 #include "input/gamepad.h"
 #include "ui/detail_view.h"
 #include "ui/evolution_panel.h"
+#include "ui/forms_panel.h"
 #include "ui/pokemon_pictures.h"
 #include "ui/pokemon_selection.h"
 #include "ui/settings.h"
@@ -33,12 +34,25 @@ public:
    // It stays when the Pokemon changes, also for the ones that do not have it.
    PictureKind chosenPicture() const;
 
-   // While they are open, going back only closes them.
-   bool hasOpenEvolutions() const;
+   // While there is one, going back only closes it.
+   bool hasOpenPanel() const;
 
 private:
+   // What covers the panels of the detail.
+   enum class Panel {
+      None,
+      Evolutions,
+      Forms,
+   };
+
    void showSelected();
-   void updateEvolutions(input::Gamepad &gamepad);
+   void openPanel(Panel panel);
+   void updatePanel(input::Gamepad &gamepad);
+   void retryFailures();
+   bool hasFailure() const;
+   bool hasForms() const;
+   bool canToggleForms() const;
+   std::vector<Control> availableControls() const;
    void handleTouch(input::Gamepad &gamepad);
    void requestDetails();
    void preloadNeighborPictures();
@@ -49,10 +63,11 @@ private:
    PokemonSelection &selection;
    DetailView view;
    EvolutionPanel evolutionPanel;
+   FormsPanel formsPanel;
 
    std::string requestedName;
    PictureKind pictureKind = PictureKind::Home;
-   bool isEvolutionPanelOpen = false;
+   Panel shownPanel = Panel::None;
 };
 
 } // namespace ui
