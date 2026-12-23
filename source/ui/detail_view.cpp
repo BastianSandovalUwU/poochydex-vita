@@ -127,15 +127,20 @@ void DetailView::drawPanels()
 void DetailView::drawAbilities(const std::vector<api::PokemonAbility> &abilities)
 {
    const localization::Language language = settings.language();
+   const auto fontSizeFor = [this](const std::string &name) {
+      const bool isTooWide = renderer.measureText(name, gfx::FontSize::Medium) > kAbilityWidth;
+      return isTooWide ? gfx::FontSize::Small : gfx::FontSize::Medium;
+   };
    float left = kAbilitiesArea.x + kPanelPadding;
    for (const api::PokemonAbility &ability : abilities) {
       renderer.drawText(abilityLabel(ability, language),
                         {left, kAbilitiesArea.y + kPanelLabelTop, kAbilityWidth, kPanelLabelHeight},
                         gfx::FontSize::Small, kSecondaryTextColor);
-      renderer.drawText(ability.name.in(language),
+      const std::string &name = ability.name.in(language);
+      renderer.drawText(name,
                         {left, kAbilitiesArea.y + kAbilityNameTop, kAbilityWidth,
                          kAbilityNameHeight},
-                        gfx::FontSize::Medium, kTextColor);
+                        fontSizeFor(name), kTextColor);
       left += kAbilityWidth;
    }
 }

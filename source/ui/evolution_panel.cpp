@@ -35,8 +35,10 @@ struct CellSize {
    int maximumRows;
    int height;
    float conditionHeight;
+   // In a low cell, it leaves more room for the icon than the name below it.
+   bool isNameBesideIcon;
 };
-constexpr CellSize kCellSizes[] = {{2, 264, 90}, {3, 176, 47}, {4, 132, 47}};
+constexpr CellSize kCellSizes[] = {{2, 264, 90, false}, {3, 176, 47, false}, {4, 132, 47, true}};
 constexpr int kMaximumRows = 4;
 
 constexpr bool fitInArea()
@@ -53,6 +55,7 @@ constexpr float kCellRadius = 12;
 constexpr float kFocusWidth = 4;
 constexpr float kCellPadding = 4;
 constexpr float kNameHeight = 28;
+constexpr float kIconGap = 4;
 constexpr const char *kArrow = "→";
 
 SDL_FPoint centerOf(const SDL_FRect &area)
@@ -115,6 +118,13 @@ void splitLongColumn(Arrangement &arrangement)
       arrangement.columnCount = std::max(arrangement.columnCount, column + 1);
    }
    arrangement.rowCount = kMaximumRows;
+}
+
+bool hasEvolutions(const api::EvolutionFamily &family)
+{
+   return std::any_of(family.begin(), family.end(), [](const api::EvolutionMember &member) {
+      return member.method.has_value();
+   });
 }
 
 int cellSizeFor(int rowCount)
@@ -191,7 +201,8 @@ std::vector<EvolutionPanel::Cell> EvolutionPanel::arrangeCells() const
 
    Arrangement arrangement = arrangeInRows(*members);
    splitLongColumn(arrangement);
-   const int sizeIndex = cellSizeFor(arrangement.rowCount);
+   // Without evolutions, there is a notice below the last row.
+   const int sizeIndex = cellSizeFor(arrangement.rowCount + (hasEvolutions(*members) ? 0 : 1));
    const int height = kCellSizes[sizeIndex].height;
    const float width =
       (float)((kCellWidth + kColumnGap) * arrangement.columnCount - kColumnGap);
@@ -265,9 +276,7 @@ void EvolutionPanel::draw()
 void EvolutionPanel::drawFamily(const std::vector<Cell> &cells)
 {
    for (const Cell &cell : cells) drawCell(cell);
-   const bool hasEvolutions =
-      std::any_of(cells.begin(), cells.end(), [](const Cell &cell) { return cell.method; });
-   if (hasEvolutions || cells.empty()) return;
+   if (hasEvolutions(*family()) || cells.empty()) return;
 
    const SDL_FRect &lastArea = cells.back().area;
    renderer.drawText(texts::kNoEvolutions.in(settings.language()),
@@ -288,23 +297,47 @@ void EvolutionPanel::drawCell(const Cell &cell)
    area = input::withMargin(area, -kFocusWidth);
    if (isSelected) renderer.drawTexture(background, area, kTrackColor);
 
-   const float conditionHeight = kCellSizes[cell.sizeIndex].conditionHeight;
-   const float iconSize = area.h - kNameHeight - conditionHeight;
-   renderer.drawTexture(textureLoader.find(cell.pokemon->iconUrl),
-                        {area.x + (area.w - iconSize) / 2, area.y, iconSize, iconSize});
-   SDL_FRect textArea = {area.x + kCellPadding, area.y + iconSize, area.w - kCellPadding * 2,
-                         kNameHeight};
-   renderer.drawText(cell.pokemon->name.in(language), textArea, gfx::FontSize::Medium, kTextColor,
-                     gfx::TextAlignment::Center);
+   const CellSize &size = kCellSizes[cell.sizeIndex];
+   area = {area.x + kCellPadding, area.y, area.w - kCellPadding * 2, area.h - size.conditionHeight};
+   if (size.isNameBesideIcon) {
+      drawNameBesideIcon(*cell.pokemon, area);
+   } else {
+      drawNameBelowIcon(*cell.pokemon, area);
+   }
    if (!cell.method) return;
 
-   textArea.y += kNameHeight;
-   textArea.h = conditionHeight;
-   renderer.drawParagraph(describeEvolution(*cell.method, language), textArea,
+   renderer.drawParagraph(describeEvolution(*cell.method, language),
+                          {area.x, area.y + area.h, area.w, size.conditionHeight},
                           gfx::FontSize::Small, kSecondaryTextColor, gfx::TextAlignment::Center);
    if (!cell.hasArrow) return;
    renderer.drawText(kArrow, {cell.area.x - kColumnGap, cell.area.y, kColumnGap, cell.area.h},
                      gfx::FontSize::Medium, kSecondaryTextColor, gfx::TextAlignment::Center);
+}
+
+void EvolutionPanel::drawNameBelowIcon(const api::PokemonSummary &pokemon, const SDL_FRect &area)
+{
+   const float iconSize = area.h - kNameHeight;
+   renderer.drawTexture(textureLoader.find(pokemon.iconUrl),
+                        {area.x + (area.w - iconSize) / 2, area.y, iconSize, iconSize});
+   renderer.drawText(pokemon.name.in(settings.language()),
+                     {area.x, area.y + iconSize, area.w, kNameHeight}, gfx::FontSize::Medium,
+                     kTextColor, gfx::TextAlignment::Center);
+}
+
+void EvolutionPanel::drawNameBesideIcon(const api::PokemonSummary &pokemon, const SDL_FRect &area)
+{
+   const std::string &name = pokemon.name.in(settings.language());
+   const float nameWidth = renderer.measureText(name, gfx::FontSize::Medium);
+   // Its text is not ready yet, and the position of the icon depends on it.
+   if (nameWidth == 0) return;
+
+   const float iconSize = area.h;
+   const float iconLeft = area.x + (area.w - iconSize - kIconGap - nameWidth) / 2;
+   renderer.drawTexture(textureLoader.find(pokemon.iconUrl),
+                        {iconLeft, area.y, iconSize, iconSize});
+   // The width it was measured with, so that the text is prepared only once.
+   renderer.drawText(name, {iconLeft + iconSize + kIconGap, area.y, gfx::kScreenWidth, area.h},
+                     gfx::FontSize::Medium, kTextColor);
 }
 
 } // namespace ui

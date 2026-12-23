@@ -49,6 +49,8 @@ private:
    void moveFocus(const std::vector<Cell> &cells, float horizontalStep, float verticalStep);
    void drawFamily(const std::vector<Cell> &cells);
    void drawCell(const Cell &cell);
+   void drawNameBelowIcon(const api::PokemonSummary &pokemon, const SDL_FRect &area);
+   void drawNameBesideIcon(const api::PokemonSummary &pokemon, const SDL_FRect &area);
 
    gfx::Renderer &renderer;
    gfx::TextureLoader &textureLoader;

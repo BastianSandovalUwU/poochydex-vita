@@ -29,7 +29,7 @@ These are different on purpose:
 
 - **Platform:** `main.cpp`, `gfx/renderer`, `input/gamepad`, `net/http`, `net/network`, `platform/`, and `cache/sd_cache`. `net/host_addresses` and `platform/{inet_pton,memory}.cpp` only exist here.
 - **Without the TV and the other controllers:** `ui/app`, `ui/settings`, `ui/list_screen`, `ui/detail_screen`, `ui/touch_buttons`, `input/actions.h`, `localization/language.h`, and the names of the buttons in `localization/texts.h`.
-- **Sizes for a smaller screen:** only the constants of `ui/screen_bars.h`, `ui/pokemon_card`, `ui/list_screen`, `ui/touch_buttons`, `ui/detail_card`, `ui/detail_view`, `ui/stats_table`, and `ui/evolution_panel`. When copying a fix, keep the ones of each repository.
+- **Sizes for a smaller screen:** the constants of `ui/screen_bars.h`, `ui/pokemon_card`, `ui/list_screen`, `ui/touch_buttons`, `ui/detail_card`, `ui/detail_view`, `ui/stats_table`, and `ui/evolution_panel`. The last one also puts the names of Eevee's family next to the icons, and `ui/detail_view` makes the longest abilities smaller. When copying a fix, keep what each repository has.
 
 ## Code rules
 
@@ -46,7 +46,7 @@ The same as in Poochydex U:
 ## Platform rules
 
 - **The screens are drawn in 1280x720,** and `gfx::Renderer` reduces them to 960x540. Only the renderer knows the pixels of the console: it prepares the texts with them, so that they stay sharp. The touch panel uses `gfx::positionOfPixel`.
-- **The font sizes are shared by all the screens** (`kFontSizes` in `gfx/renderer.cpp`). After changing them, check the longest names and conditions, listed in "Stage 3" of PLAN.md.
+- **The font sizes are shared by all the screens** (`kFontSizes` in `gfx/renderer.cpp`). After changing them, check the longest texts, listed in "Stage 3" and "Stage 4" of PLAN.md.
 - **`data/fonts/MPLUS1p-Medium.ttf` is not the original:** `tools/enlarge_cross.py` made its ✕ bigger. Run it again if the font is updated.
 - **A button can have two actions** (`input/gamepad.cpp`) only when no screen uses both.
 - **Never block the main loop.** Network, files, and image decoding run on worker threads. Only the main thread draws and creates textures.

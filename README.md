@@ -11,7 +11,7 @@
 | 1 | HTTPS and JSON from all the hosts, also from several threads | ✅ Works in Vita3K, real hardware pending |
 | 2 | Code of the Wii U version | ✅ Works in Vita3K, real hardware pending |
 | 3 | Pokémon list: sizes and speed on the console | Sizes work in Vita3K, real hardware pending |
-| 4 | Detail, filters, and evolutions: the same | Not started |
+| 4 | Detail, filters, and evolutions: the same | Works in Vita3K, real hardware pending |
 | 5 | Finish and release | Not started |
 
 | Control | In the list | In the filters | In the detail screen |

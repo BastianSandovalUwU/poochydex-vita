@@ -59,7 +59,7 @@ The screen has 5 inches and the GamePad 6.2, so everything would be 20 % smaller
 - **List:** 6 columns instead of 7, with the same 3 rows. Cards of 186x192 with a gap of 12 fill exactly the same grid as before (156x190 with a gap of 14), and leave room for bigger texts. It shows 18 Pokémon instead of 21.
 - **Fonts:** 17, 20, 24, and 36, instead of the 15, 17, 21, and 32 of the Wii U. The same size in millimeters would be 19, 21, 26, and 40, but then some names do not fit in their card. See "Stage 3".
 - **Sharp texts:** a text prepared for 1280x720 and shrunk to 0.75 looks blurry. `gfx::Renderer` has to open the fonts at 0.75 of their size and draw the result without scaling it. The screens do not notice it.
-- **Detail, filters, and evolutions:** same layout, with the bigger fonts. The evolution families with 4 rows are the tightest part: their icons are smaller than on the Wii U.
+- **Detail, filters, and evolutions:** same layout, with the bigger fonts. The evolution families with 4 rows are the tightest part: there, the name goes next to the icon (see "Stage 4").
 
 ## Risks
 
@@ -83,7 +83,7 @@ Each one ends with a `.vpk` that the author tests. For now it is in Vita3K, so *
 - [ ] **Stage 1: minimal test.** A `.vpk` with only text that gets HTTPS and JSON from all the hosts, and then many icons from 4 threads at the same time. Works in Vita3K, also for the author, who asked to go on; only the console is missing. See "Stage 1".
 - [ ] **Stage 2: copy the code.** Works in Vita3K; only the console is missing. See "Stage 2". Bring the `source/` of Poochydex U without the second screen and the wireless controllers, and replace the parts of the table above. Remove `source/network_test/` and what `net/http` only has for it. **Done when** it builds without warnings and opens the list with its original sizes.
 - [ ] **Stage 3: list.** The sizes work in Vita3K; the speed and the opinion of the author on the console are missing. See "Stage 3". The 6 columns, the sizes of the texts and the buttons, and the speed. The font, the sharp texts, the buttons, the touchscreen, and the cache are already there since stage 2. **Done when** the scroll keeps 60 fps on the console, with the icons on the memory card, and the author accepts the sizes.
-- [ ] **Stage 4: detail, filters, and evolutions.** The same, with the biggest families and the longest texts in both languages.
+- [ ] **Stage 4: detail, filters, and evolutions.** Works in Vita3K; only the console is missing. See "Stage 4". The same, with the biggest families and the longest texts in both languages.
 - [ ] **Stage 5: finish.** Suspension, no network, LiveArea, list of licenses (OpenSSL, the font, and the other versions of the libraries), and release.
 
 ## To decide
@@ -173,7 +173,28 @@ With scripted buttons and touches: the list, with forms and with the longest nam
 - [ ] 60 fps in the list, with the icons on the memory card and also the first time.
 - [ ] How many image workers and which processor speed are better. The emulator uses the power of the computer.
 
-### For stage 4
+## Stage 4
 
-- The icons of the families with 4 rows (only Eevee) are small. They could go next to the name instead of above it.
-- Check the conditions of all the families, not only the longest known ones, and the longest names of the abilities.
+On 2026-12-22, all the texts that come from PokéAPI were measured with the font of the app, in both languages: the 540 evolution families, read and described by the code of the app built for the Mac, and the names of the abilities, the genus, and the last Pokédex entry of the 1025 species, from the tables that PokéAPI publishes in its repository (`data/v2/csv`).
+
+| Text | Result |
+|------|--------|
+| Conditions of the evolutions | All fit. The longest one is the one of Runerigus, with 4 lines |
+| Pokédex entries | All fit: 20 in English and 9 in Spanish need the font one size smaller, which `drawParagraph` already does |
+| Name and genus in the title | All fit, also with the forms. The longest one, a Tauros from Paldea in Spanish, takes 989 of the 1012 available |
+| Abilities | Two were cut in Spanish: "Electricidad Estática", the one of Pikachu, and "Absorbe Electricidad" |
+
+What changed:
+
+- **Abilities:** a name that does not fit is written with the font one size smaller.
+- **Eevee,** the only family with 4 rows, has the name next to the icon, which goes from 41 to 69.
+- **Families that do not evolve** keep the room of one more row for the notice. With the higher cells of stage 3, the one of Phione and Manaphy was left outside of the panel.
+
+### Checked in Vita3K (2026-12-22)
+
+With scripted buttons and touches: Pikachu with its shiny model, a swipe to the next one, the filters in English, the families of Eevee, Phione, and Darkrai, moving inside a family and opening another member, the longest entry in both languages, and the detail and the evolutions without a connection. 60 fps in every part.
+
+### Still to check on the console
+
+- [ ] The texts of the detail and of the evolutions can be read without effort, also the smallest ones.
+- [ ] How long a 512x512 model takes to appear, and whether the change of Pokémon stutters meanwhile.
