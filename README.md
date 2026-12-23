@@ -37,7 +37,7 @@ It starts in Spanish. START switches between Spanish and English at any time, an
 | L / R | Previous / next page | | Previous / next Pokémon |
 | ✕ | Open the selected Pokémon | Mark or unmark the filter | Show the evolutions; there, open the selected one |
 | ○ | | Close the filters | Close the evolutions; back to the list |
-| △ | Open the filters | Close the filters | Normal / shiny |
+| △ | Open the filters | Close the filters | Next picture: Home model, shiny, Sugimori, Global Link |
 | □ | Try again after a connection error | Remove all the filters | Try again after a connection error |
 | START | Spanish / English | Spanish / English | Spanish / English |
 

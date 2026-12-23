@@ -27,7 +27,7 @@ constexpr ActionButtons kActionButtons[] = {
    {Action::NextPokemon, SCE_CTRL_RTRIGGER},
    {Action::Open, SCE_CTRL_CROSS},
    {Action::Back, SCE_CTRL_CIRCLE},
-   {Action::ToggleShiny, SCE_CTRL_TRIANGLE},
+   {Action::NextPicture, SCE_CTRL_TRIANGLE},
    {Action::ToggleLanguage, SCE_CTRL_START},
    {Action::Retry, SCE_CTRL_SQUARE},
    {Action::OpenFilters, SCE_CTRL_TRIANGLE},

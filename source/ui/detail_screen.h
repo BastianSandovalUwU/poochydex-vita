@@ -9,6 +9,7 @@
 #include "input/gamepad.h"
 #include "ui/detail_view.h"
 #include "ui/evolution_panel.h"
+#include "ui/pokemon_pictures.h"
 #include "ui/pokemon_selection.h"
 #include "ui/settings.h"
 #include "ui/touch_buttons.h"
@@ -29,7 +30,8 @@ public:
    void update(input::Gamepad &gamepad);
    void draw();
 
-   bool isShiny() const;
+   // It stays when the Pokemon changes, also for the ones that do not have it.
+   PictureKind chosenPicture() const;
 
    // While they are open, going back only closes them.
    bool hasOpenEvolutions() const;
@@ -39,7 +41,7 @@ private:
    void updateEvolutions(input::Gamepad &gamepad);
    void handleTouch(input::Gamepad &gamepad);
    void requestDetails();
-   void preloadNeighborModels();
+   void preloadNeighborPictures();
 
    gfx::TextureLoader &textureLoader;
    api::DetailLoader &detailLoader;
@@ -49,7 +51,7 @@ private:
    EvolutionPanel evolutionPanel;
 
    std::string requestedName;
-   bool hasShinyModel = false;
+   PictureKind pictureKind = PictureKind::Home;
    bool isEvolutionPanelOpen = false;
 };
 

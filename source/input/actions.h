@@ -16,7 +16,7 @@ enum class Action {
    NextPokemon,
    Open,
    Back,
-   ToggleShiny,
+   NextPicture,
    ToggleLanguage,
    Retry,
    OpenFilters,

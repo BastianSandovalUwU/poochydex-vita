@@ -65,9 +65,9 @@ DetailView::DetailView(gfx::Renderer &targetRenderer, gfx::TextureLoader &imageL
 }
 
 void DetailView::draw(const api::PokemonSummary &pokemon, const std::string &position,
-                      bool isShiny, const std::vector<Control> &controls)
+                      PictureKind chosenPicture, const std::vector<Control> &controls)
 {
-   drawWithoutPanels(pokemon, position, isShiny, controls);
+   drawWithoutPanels(pokemon, position, chosenPicture, controls);
    drawPanels();
    const localization::Language language = settings.language();
    const api::PokemonDetail *detail = detailLoader.find(pokemon.pokeApiName);
@@ -87,14 +87,14 @@ void DetailView::draw(const api::PokemonSummary &pokemon, const std::string &pos
 }
 
 void DetailView::drawWithoutPanels(const api::PokemonSummary &pokemon,
-                                   const std::string &position, bool isShiny,
+                                   const std::string &position, PictureKind chosenPicture,
                                    const std::vector<Control> &controls)
 {
    const localization::Language language = settings.language();
    const api::PokemonDetail *detail = detailLoader.find(pokemon.pokeApiName);
    drawHeader(pokemon, detail, position);
    drawFooterBar(renderer, touchButtons, controls, language);
-   detailCard.draw(pokemon, detail, language, isShiny, kCardArea.x, kCardArea.y);
+   detailCard.draw(pokemon, detail, language, chosenPicture, kCardArea.x, kCardArea.y);
 }
 
 void DetailView::drawHeader(const api::PokemonSummary &pokemon, const api::PokemonDetail *detail,

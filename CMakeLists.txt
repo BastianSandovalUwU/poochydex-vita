@@ -131,6 +131,7 @@ target_sources(${PROJECT_NAME} PRIVATE
 	source/ui/pokemon_card.cpp
 	source/ui/pokemon_filter.cpp
 	source/ui/pokemon_labels.cpp
+	source/ui/pokemon_pictures.cpp
 	source/ui/pokemon_selection.cpp
 	source/ui/row_scroll.cpp
 	source/ui/screen_bars.cpp

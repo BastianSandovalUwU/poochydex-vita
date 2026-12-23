@@ -5,11 +5,12 @@
 #include "gfx/renderer.h"
 #include "gfx/texture_loader.h"
 #include "localization/language.h"
+#include "ui/pokemon_pictures.h"
 #include "ui/type_badges.h"
 
 namespace ui {
 
-// Big version of the card of the list: number, Home model, types, height and weight.
+// Big version of the card of the list: number, picture, types, height and weight.
 class DetailCard {
 public:
    static constexpr int kWidth = 400;
@@ -19,17 +20,23 @@ public:
 
    // The detail is null while it loads.
    void draw(const api::PokemonSummary &pokemon, const api::PokemonDetail *detail,
-             localization::Language language, bool isShiny, float left, float top);
+             localization::Language language, PictureKind chosenPicture, float left, float top);
 
 private:
+   std::string titleOf(const api::PokemonSummary &pokemon, PictureKind kind,
+                       localization::Language language);
    void drawTitle(const std::string &title, float left, float top);
-   void drawModel(const api::PokemonSummary &pokemon, SDL_Texture *model, float left, float top);
+   void drawPicture(const api::PokemonSummary &pokemon, PictureKind kind, float left, float top);
+   void drawPlaceholder(const api::PokemonSummary &pokemon, PictureKind kind, float left,
+                        float top);
+   void drawInPictureArea(SDL_Texture *picture, float size, float left, float top);
    void drawMeasure(const char *label, const std::string &value, float left, float top);
 
    gfx::Renderer &renderer;
    gfx::TextureLoader &textureLoader;
    TypeBadges typeBadges;
    gfx::TexturePointer background;
+   gfx::TexturePointer artFrame;
 };
 
 } // namespace ui

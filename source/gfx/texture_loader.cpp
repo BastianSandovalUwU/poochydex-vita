@@ -20,6 +20,8 @@ namespace {
 // Four icons of the list. The models are bigger, so there is only one per frame.
 constexpr size_t kUploadBytesPerFrame = 256 * 1024;
 constexpr size_t kTextureMemoryLimitBytes = 32 * 1024 * 1024;
+// The size of the Home models. The artworks have up to 1000 pixels, which no screen can show.
+constexpr int kMaximumImageSize = 512;
 constexpr uint64_t kFirstRetryMilliseconds = 1000;
 constexpr int kMaximumRetryDoublings = 6;
 constexpr const char *kSchemeEnd = "://";
@@ -38,13 +40,32 @@ std::string cachePathFor(const std::string &url)
    return std::string(cache::kImageFolder) + "/" + fileName;
 }
 
+// The size of what is uploaded matters: the main thread does it between two frames.
+SurfacePointer reduceToMaximumSize(SurfacePointer image)
+{
+   const int longestSide = std::max(image->w, image->h);
+   if (longestSide <= kMaximumImageSize) return image;
+
+   const auto reduce = [longestSide](int side) {
+      return std::max(1, side * kMaximumImageSize / longestSide);
+   };
+   SurfacePointer reducedImage(SDL_CreateRGBSurfaceWithFormat(
+      0, reduce(image->w), reduce(image->h), image->format->BitsPerPixel, image->format->format));
+   if (!reducedImage) return image;
+   if (SDL_SoftStretchLinear(image.get(), nullptr, reducedImage.get(), nullptr) != 0) return image;
+   return reducedImage;
+}
+
 SurfacePointer decodeImage(const std::string &imageData)
 {
    SDL_RWops *stream = SDL_RWFromConstMem(imageData.data(), (int)imageData.size());
    const SurfacePointer image(IMG_Load_RW(stream, 1));
    if (!image) return nullptr;
    // The GPU format, so that the main thread does not have to convert the pixels.
-   return SurfacePointer(SDL_ConvertSurfaceFormat(image.get(), SDL_PIXELFORMAT_RGBA32, 0));
+   SurfacePointer convertedImage(
+      SDL_ConvertSurfaceFormat(image.get(), SDL_PIXELFORMAT_RGBA32, 0));
+   if (!convertedImage) return nullptr;
+   return reduceToMaximumSize(std::move(convertedImage));
 }
 
 // Each screen has its own loader. When both need the same image, the second one waits here until
@@ -122,12 +143,15 @@ TextureLoader::~TextureLoader()
 SDL_Texture *TextureLoader::find(const std::string &url)
 {
    if (url.empty()) return nullptr;
+   SDL_Texture *texture = findLoaded(url);
+   if (!texture) missingUrls.push_back(url);
+   return texture;
+}
 
+SDL_Texture *TextureLoader::findLoaded(const std::string &url)
+{
    auto entry = textures.find(url);
-   if (entry == textures.end()) {
-      missingUrls.push_back(url);
-      return nullptr;
-   }
+   if (entry == textures.end()) return nullptr;
    entry->second.lastUsedFrame = currentFrame;
    return entry->second.texture.get();
 }

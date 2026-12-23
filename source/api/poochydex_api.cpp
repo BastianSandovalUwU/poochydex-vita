@@ -49,6 +49,8 @@ PokemonSummary readSummary(json_t *pokemonJson)
    pokemon.iconUrl = readPictureUrl(sprites, "iconUrl");
    pokemon.homeUrl = readPictureUrl(sprites, "homeUrl");
    pokemon.homeShinyUrl = readPictureUrl(sprites, "homeShinyUrl");
+   pokemon.sugimoriArtUrl = readPictureUrl(sprites, "sugimoriArt");
+   pokemon.globalLinkArtUrl = readPictureUrl(sprites, "globalLinkArt");
    return pokemon;
 }
 

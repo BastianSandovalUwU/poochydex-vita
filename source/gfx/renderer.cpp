@@ -206,6 +206,10 @@ TexturePointer Renderer::createTexture(SDL_Surface *surface)
 TexturePointer Renderer::createRoundedRect(int width, int height, float radius)
 {
    const SurfacePointer canvas = createCanvas(width, height);
+   // Where the texture is scaled, its corners mix with the pixels around them, which are black in
+   // a new canvas and would leave a dark line.
+   SDL_FillRect(canvas.get(), nullptr,
+                SDL_MapRGBA(canvas->format, kWhite.r, kWhite.g, kWhite.b, SDL_ALPHA_TRANSPARENT));
    paintRoundedRect(canvas.get(), {{0, 0, (float)width, (float)height}, radius, kWhite});
    return createTexture(canvas.get());
 }

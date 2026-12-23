@@ -45,7 +45,7 @@ Buttons, by their position on the GamePad except for ✕ and ○:
 |--------|--------|
 | D-pad, left stick | Move |
 | ✕ / ○ | Open or mark / back |
-| △ | Filters in the list, shiny in the detail |
+| △ | Filters in the list, next picture in the detail (only shiny until version 0.1.0) |
 | □ | Try again, clear the filters |
 | L / R | Page in the list, previous and next Pokémon in the detail. The Vita has no ZL and ZR, and no screen uses both pairs |
 | Start | Language |
@@ -256,3 +256,31 @@ Version 0.1.0 is ready since 2026-12-22, and the author publishes it. The files 
 - Keep the executable with symbols of each release (`build/poochydex_vita`), needed to read the addresses of a crash.
 - The title ID, `PDEX00001`, cannot change anymore.
 - The next versions have to raise `VITA_VERSION` in `CMakeLists.txt` and `kUserAgent` in `source/net/http.cpp`.
+
+## Pictures of the detail
+
+Added on 2026-12-23, after version 0.1.0, here and in the Wii U version at the same time. The detail can show the same four pictures as the web app.
+
+- **One button for all of them:** △, or tapping the picture. It goes through the Home model, shiny, Sugimori, and Global Link, in the order of the web app and without the ones that the Pokémon does not have. For a Pokémon that only has the first two, it works as before.
+- **The choice stays when the Pokémon changes,** decided by the author. The ones that do not have that picture show the Home model, and the next one that has it shows it again. It also stays when going back to the list. It is forgotten when the app is closed.
+- **New pictures appear on their own:** the app downloads the whole list each time it starts. Today #1 to #386 have both artworks, and no alternate form has them. Only a new kind of picture needs a change in the app.
+- **White frame for Sugimori:** those are JPEG files with a white background, which would look cut out over the card. Removing the background could also remove the white parts of the drawing.
+- **Artworks are reduced to 512 pixels** (`kMaximumImageSize` in `gfx/texture_loader.cpp`), the size of the Home models, by the worker thread that decodes them. They have up to 1000 pixels, which would take almost 4 times the memory and the time to upload.
+- **Only the chosen picture is downloaded,** also for the neighbors. While it loads, the Home model stays if it was already there; otherwise, the icon is shown. The Home model is only downloaded to replace a picture that fails.
+- **Long titles use the small font:** "Global Link no disponible" does not fit next to the number with the usual one.
+- **The corners of the panels no longer have a dark line:** `Renderer::createRoundedRect` starts from transparent white instead of transparent black, which mixed with the border when the textures are scaled to 0.75.
+
+The new files are `ui/pokemon_pictures.{h,cpp}`, the same in both repositories.
+
+### Checked in Vita3K (2026-12-23)
+
+| Check, with scripted buttons | Result |
+|------------------------------|--------|
+| The four pictures of Pikachu; Sugimori and Global Link of Raichu and Gengar; the evolutions with Sugimori chosen | Correct |
+| Sugimori in #386, then #387 and #388, which do not have it, and back | Sugimori, Home, Home, and Sugimori |
+| Without a network: a saved artwork, and one that is not saved | It opens, and "Sugimori no disponible" with the icon |
+| The Home view of Pikachu, compared with its screenshot of stage 4 | The same, except the text of the button and the corners of the panels |
+
+### Still to check on the console
+
+- [ ] How long an artwork takes to appear, and whether the change of Pokémon stays smooth meanwhile.

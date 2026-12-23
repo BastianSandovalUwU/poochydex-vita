@@ -21,7 +21,7 @@ constexpr Text kClearFilters = {"□: Clear filters", "□: Quitar filtros"};
 constexpr Text kClose = {"○: Close", "○: Cerrar"};
 constexpr Text kPrevious = {"L: Previous", "L: Anterior"};
 constexpr Text kNext = {"R: Next", "R: Siguiente"};
-constexpr Text kShiny = {"△: Shiny", "△: Shiny"};
+constexpr Text kPicture = {"△: Image", "△: Imagen"};
 constexpr Text kBack = {"○: Back", "○: Volver"};
 constexpr Text kLanguage = {"START: Español", "START: English"};
 
@@ -50,9 +50,22 @@ constexpr Text kFormLabels[] = {{"Alola", "Alola"},   {"Galar", "Galar"},
                                 {"Paldea", "Paldea"}, {"Hisui", "Hisui"},
                                 {"Gigantamax", "Gigamax"}, {"Mega", "Mega"}};
 
-constexpr Text kShiny = {"Shiny", "Shiny"};
-constexpr Text kLoadingShiny = {"Loading shiny...", "Cargando shiny..."};
-constexpr Text kShinyNotAvailable = {"Shiny not available", "Shiny no disponible"};
+// What the detail says about a picture that is not the usual one.
+struct PictureTexts {
+   Text name;
+   Text loading;
+   Text notAvailable;
+};
+constexpr PictureTexts kShiny = {{"Shiny", "Shiny"},
+                                 {"Loading shiny...", "Cargando shiny..."},
+                                 {"Shiny not available", "Shiny no disponible"}};
+constexpr PictureTexts kSugimori = {{"Sugimori", "Sugimori"},
+                                    {"Loading Sugimori...", "Cargando Sugimori..."},
+                                    {"Sugimori not available", "Sugimori no disponible"}};
+constexpr PictureTexts kGlobalLink = {{"Global Link", "Global Link"},
+                                      {"Loading Global Link...", "Cargando Global Link..."},
+                                      {"Global Link not available", "Global Link no disponible"}};
+
 constexpr Text kHeight = {"Height", "Altura"};
 constexpr Text kWeight = {"Weight", "Peso"};
 constexpr Text kAbility = {"Ability", "Habilidad"};

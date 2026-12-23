@@ -8,6 +8,7 @@
 #include "gfx/texture_loader.h"
 #include "ui/detail_card.h"
 #include "ui/loading_spinner.h"
+#include "ui/pokemon_pictures.h"
 #include "ui/screen_bars.h"
 #include "ui/settings.h"
 #include "ui/stats_table.h"
@@ -30,12 +31,12 @@ public:
               const api::DetailLoader &pokemonDetailLoader);
 
    // The detail must have been requested to its loader.
-   void draw(const api::PokemonSummary &pokemon, const std::string &position, bool isShiny,
-             const std::vector<Control> &controls);
+   void draw(const api::PokemonSummary &pokemon, const std::string &position,
+             PictureKind chosenPicture, const std::vector<Control> &controls);
 
    // Everything except the panels, whose area is left empty.
    void drawWithoutPanels(const api::PokemonSummary &pokemon, const std::string &position,
-                          bool isShiny, const std::vector<Control> &controls);
+                          PictureKind chosenPicture, const std::vector<Control> &controls);
 
 private:
    void drawHeader(const api::PokemonSummary &pokemon, const api::PokemonDetail *detail,

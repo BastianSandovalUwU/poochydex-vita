@@ -42,6 +42,9 @@ struct PokemonSummary {
    std::string iconUrl;
    std::string homeUrl;
    std::string homeShinyUrl;
+   // Only some Pokemon have them.
+   std::string sugimoriArtUrl;
+   std::string globalLinkArtUrl;
 };
 
 // "meowth-galar" -> Galar. Empty for the forms that are in no group.
