@@ -23,6 +23,8 @@ constexpr Text kPrevious = {"L: Previous", "L: Anterior"};
 constexpr Text kNext = {"R: Next", "R: Siguiente"};
 constexpr Text kPicture = {"△: Image", "△: Imagen"};
 constexpr Text kForms = {"□: Forms", "□: Formas"};
+// Next to a speaker, without room for more.
+constexpr Text kCry = {"SELECT", "SELECT"};
 constexpr Text kBack = {"○: Back", "○: Volver"};
 constexpr Text kLanguage = {"START: Español", "START: English"};
 
@@ -66,6 +68,12 @@ constexpr PictureTexts kSugimori = {{"Sugimori", "Sugimori"},
 constexpr PictureTexts kGlobalLink = {{"Global Link", "Global Link"},
                                       {"Loading Global Link...", "Cargando Global Link..."},
                                       {"Global Link not available", "Global Link no disponible"}};
+
+// The cries of a Pokemon, and why one does not play. They go below a small button.
+constexpr Text kCurrentCry = {"Current", "Actual"};
+constexpr Text kOldCry = {"Previous", "Antiguo"};
+constexpr Text kCryOffline = {"Offline", "Sin red"};
+constexpr Text kCryFailed = {"Error", "Error"};
 
 constexpr Text kHeight = {"Height", "Altura"};
 constexpr Text kWeight = {"Weight", "Peso"};

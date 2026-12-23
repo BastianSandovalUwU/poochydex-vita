@@ -7,6 +7,8 @@
 #include "gfx/renderer.h"
 #include "gfx/texture_loader.h"
 #include "input/gamepad.h"
+#include "ui/cry_button.h"
+#include "ui/cry_player.h"
 #include "ui/detail_view.h"
 #include "ui/evolution_panel.h"
 #include "ui/forms_panel.h"
@@ -25,8 +27,11 @@ public:
                 api::DetailLoader &pokemonDetailLoader,
                 api::EvolutionLoader &evolutionFamilyLoader, PokemonSelection &pokemonSelection);
 
-   // Shows the selected Pokemon.
+   // Shows the selected Pokemon and plays its cry.
    void open();
+
+   // Nothing is heard outside the detail.
+   void close();
 
    void update(input::Gamepad &gamepad);
    void draw();
@@ -54,6 +59,7 @@ private:
    bool canToggleForms() const;
    std::vector<Control> availableControls() const;
    void handleTouch(input::Gamepad &gamepad);
+   void updateCry(const input::Gamepad &gamepad);
    void requestDetails();
    void preloadNeighborPictures();
 
@@ -64,6 +70,8 @@ private:
    DetailView view;
    EvolutionPanel evolutionPanel;
    FormsPanel formsPanel;
+   CryButton cryButton;
+   CryPlayer cryPlayer;
 
    std::string requestedName;
    PictureKind pictureKind = PictureKind::Home;

@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "api/cry.h"
 #include "api/evolution_family.h"
 #include "api/pokemon_detail.h"
 
@@ -18,6 +19,10 @@ std::string speciesUrl(int number);
 std::string iconUrl(int pokeApiNumber);
 std::string modelUrl(int pokeApiNumber);
 std::string shinyModelUrl(int pokeApiNumber);
+
+// The files are called ".ogg", but some are MP3 or WAV.
+std::string cryUrl(const Cry &cry);
+bool hasOldCry(const std::string &pokeApiName);
 
 // Each one adds to the detail what its response has, and returns false when the response does not
 // have the expected shape. The abilities only get their identifier: readAbilityName has the name.

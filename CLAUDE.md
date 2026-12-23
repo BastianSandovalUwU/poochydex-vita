@@ -23,7 +23,7 @@ Native PS Vita port of Poochydex, with the design of the Wii U version (Poochyde
 
 ## Shared code
 
-The files shared with Poochydex U keep the same names and folders, so that a fix can be copied between both. Do not rename or move them. All of `api/` and most of `ui/` are identical: before changing one of those, think whether the change belongs in both repositories. In them, "the SD card" is the memory card.
+The files shared with Poochydex U keep the same names and folders, so that a fix can be copied between both. Do not rename or move them. All of `api/`, `audio/`, `third_party/`, and most of `ui/` are identical: before changing one of those, think whether the change belongs in both repositories. In them, "the SD card" is the memory card.
 
 These are different on purpose:
 

@@ -25,4 +25,8 @@ void paintRoundedRect(SDL_Surface *canvas, const RoundedRect &shape);
 // Paints only the part of the shape that falls inside the clip area.
 void paintRoundedRect(SDL_Surface *canvas, const RoundedRect &shape, const SDL_Rect &clipArea);
 
+// Paints a figure in white with smooth borders, in a new square canvas. The function tells which
+// points belong to it, from -1 to 1 in both axes.
+SurfacePointer paintFigure(int size, bool (*isInside)(float left, float top));
+
 } // namespace gfx

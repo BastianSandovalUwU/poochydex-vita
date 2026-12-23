@@ -37,7 +37,7 @@ constexpr float kArtFrameRadius = 14;
 constexpr float kArtFramePadding = 12;
 // The icon has 128 pixels: any bigger it would look blurry.
 constexpr float kIconSize = 256;
-constexpr float kTypesTop = 470;
+constexpr float kTypesTop = 460;
 
 constexpr float kMeasureWidth = DetailCard::kWidth / 2.0f;
 constexpr float kMeasureLabelTop = 512;

@@ -13,6 +13,8 @@ constexpr int kBytesPerPixel = 4;
 constexpr int kAlphaChannel = 3;
 constexpr float kMaximumChannel = 255.0f;
 constexpr float kPixelCenter = 0.5f;
+// How many points of each pixel are looked at in each axis, to smooth the border of a figure.
+constexpr int kPointsPerPixel = 4;
 
 // Negative inside the shape, zero at the border and positive outside.
 float distanceToBorder(const RoundedRect &shape, float pointLeft, float pointTop)
@@ -90,6 +92,21 @@ SDL_Rect fillSolidArea(SDL_Surface *canvas, const RoundedRect &shape, const SDL_
    return filledArea;
 }
 
+// Which part of a pixel belongs to the figure, from 0 to 1.
+float figureCoverage(int size, int column, int row, bool (*isInside)(float left, float top))
+{
+   const auto positionOf = [size](int pixel, int point) {
+      return (pixel + (point + kPixelCenter) / kPointsPerPixel) * 2 / size - 1;
+   };
+   int insideCount = 0;
+   for (int pointRow = 0; pointRow < kPointsPerPixel; ++pointRow) {
+      for (int pointColumn = 0; pointColumn < kPointsPerPixel; ++pointColumn) {
+         insideCount += isInside(positionOf(column, pointColumn), positionOf(row, pointRow));
+      }
+   }
+   return (float)insideCount / (kPointsPerPixel * kPointsPerPixel);
+}
+
 } // namespace
 
 RoundedRect makeCircle(float centerLeft, float centerTop, float radius, SDL_Color color)
@@ -127,6 +144,20 @@ void paintRoundedRect(SDL_Surface *canvas, const RoundedRect &shape, const SDL_R
          if (coverage > 0) blendPixel(rowPixels + column * kBytesPerPixel, shape.color, coverage);
       }
    }
+}
+
+SurfacePointer paintFigure(int size, bool (*isInside)(float left, float top))
+{
+   constexpr SDL_Color kFigureColor = {0xff, 0xff, 0xff, 0xff};
+   SurfacePointer canvas = createCanvas(size, size);
+   for (int row = 0; row < size; ++row) {
+      Uint8 *rowPixels = static_cast<Uint8 *>(canvas->pixels) + row * canvas->pitch;
+      for (int column = 0; column < size; ++column) {
+         blendPixel(rowPixels + column * kBytesPerPixel, kFigureColor,
+                    figureCoverage(size, column, row, isInside));
+      }
+   }
+   return canvas;
 }
 
 } // namespace gfx

@@ -26,7 +26,8 @@ DetailScreen::DetailScreen(gfx::Renderer &targetRenderer, gfx::TextureLoader &im
      view(targetRenderer, imageLoader, screenButtons, userSettings, pokemonDetailLoader),
      evolutionPanel(targetRenderer, imageLoader, screenButtons, userSettings,
                     evolutionFamilyLoader, pokemonSelection),
-     formsPanel(targetRenderer, imageLoader, userSettings, pokemonSelection)
+     formsPanel(targetRenderer, imageLoader, userSettings, pokemonSelection),
+     cryButton(targetRenderer, screenButtons, userSettings)
 {
 }
 
@@ -34,10 +35,17 @@ void DetailScreen::open()
 {
    shownPanel = Panel::None;
    showSelected();
+   cryPlayer.playNext(requestedName);
+}
+
+void DetailScreen::close()
+{
+   cryPlayer.stop();
 }
 
 void DetailScreen::showSelected()
 {
+   cryPlayer.stop();
    requestDetails();
    openPanel(shownPanel == Panel::Forms && !hasForms() ? Panel::None : shownPanel);
 }
@@ -63,7 +71,11 @@ void DetailScreen::update(input::Gamepad &gamepad)
    if (isAsked(Action::NextPokemon, Action::MoveRight)) ++distance;
    if (distance != 0) selection.select(selection.index() + distance);
    updatePanel(gamepad);
-   if (selection.selected().pokeApiName != requestedName) showSelected();
+   if (selection.selected().pokeApiName != requestedName) {
+      showSelected();
+      cryPlayer.playSoon(requestedName);
+   }
+   updateCry(gamepad);
 
    const api::PokemonSummary &pokemon = selection.selected();
    if (gamepad.isPressed(Action::NextPicture) && hasSeveralPictures(pokemon)) {
@@ -131,7 +143,18 @@ void DetailScreen::handleTouch(input::Gamepad &gamepad)
    const input::TouchScreen &touchScreen = gamepad.touchScreen();
    if (touchScreen.isSwipedRight(kSwipeArea)) gamepad.press(Action::PreviousPokemon);
    if (touchScreen.isSwipedLeft(kSwipeArea)) gamepad.press(Action::NextPokemon);
-   if (touchScreen.isTapped(DetailView::kCardArea)) gamepad.press(Action::NextPicture);
+   cryButton.update(gamepad);
+   const bool isPictureTapped =
+      touchScreen.isTapped(DetailView::kCardArea) && !cryButton.isTapped(gamepad);
+   if (isPictureTapped) gamepad.press(Action::NextPicture);
+}
+
+void DetailScreen::updateCry(const input::Gamepad &gamepad)
+{
+   if (gamepad.isPressed(input::Action::PlayCry)) {
+      cryPlayer.playNext(selection.selected().pokeApiName);
+   }
+   cryPlayer.update();
 }
 
 void DetailScreen::requestDetails()
@@ -192,6 +215,7 @@ void DetailScreen::draw()
    } else {
       view.draw(pokemon, position, pictureKind, controls);
    }
+   cryButton.draw(cryPlayer, {texts::controls::kCry, input::Action::PlayCry});
    if (shownPanel == Panel::Evolutions) evolutionPanel.draw();
    if (shownPanel == Panel::Forms) formsPanel.draw();
    preloadNeighborPictures();

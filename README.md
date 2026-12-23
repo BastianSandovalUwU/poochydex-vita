@@ -27,7 +27,7 @@ You need a PS Vita that runs homebrew, an internet connection, and the **correct
 | 4 | Detail, filters, and evolutions: the same | ✅ Done |
 | 5 | Sleep, LiveArea, licenses, and release | ✅ Done |
 
-The app opens on the list of all 1025 Pokémon, and each one has its own detail screen. The filters reduce the list to some generations, and add the Alola, Galar, Paldea, Hisui, Gigantamax, and Mega forms to it. The detail screen also shows the evolution family, with what each one needs to evolve, and the other forms of the Pokémon. Everything is saved on the memory card (`ux0:data/poochydex/`), so what has already been seen loads right away and also works offline.
+The app opens on the list of all 1025 Pokémon, and each one has its own detail screen. The filters reduce the list to some generations, and add the Alola, Galar, Paldea, Hisui, Gigantamax, and Mega forms to it. The detail screen also shows the evolution family, with what each one needs to evolve, and the other forms of the Pokémon, and it plays the cry of each Pokémon when it is shown. Everything is saved on the memory card (`ux0:data/poochydex/`), so what has already been seen loads right away and also works offline.
 
 It starts in Spanish. START switches between Spanish and English at any time, and the choice is remembered.
 
@@ -40,6 +40,7 @@ It starts in Spanish. START switches between Spanish and English at any time, an
 | △ | Open the filters | Close the filters | Next picture: Home model, shiny, Sugimori, Global Link |
 | □ | Try again after a connection error | Remove all the filters | Show or hide the other forms; try again after a connection error |
 | START | Spanish / English | Spanish / English | Spanish / English |
+| SELECT | | | Old cry; again, the current one |
 
 Everything can also be done with the touchscreen. The PS button goes to the LiveArea, where the app is closed by peeling off its page.
 

@@ -16,6 +16,14 @@ constexpr const char *kPicturesUrl =
    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
 constexpr const char *kModelsFolder = "other/home/";
 constexpr const char *kShinyModelsFolder = "other/home/shiny/";
+
+constexpr const char *kCriesUrl =
+   "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/";
+constexpr const char *kCurrentCriesFolder = "latest/";
+constexpr const char *kOldCriesFolder = "legacy/";
+constexpr int kLastSpeciesWithOldCry = 649;
+constexpr int kFirstForm = 10001;
+constexpr int kLastFormWithOldCry = 10024;
 constexpr std::string_view kMovesStart = "\"moves\":[";
 constexpr int kWholePercentage = 100;
 
@@ -246,6 +254,19 @@ std::string modelUrl(int pokeApiNumber)
 std::string shinyModelUrl(int pokeApiNumber)
 {
    return pictureUrl(kShinyModelsFolder, pokeApiNumber);
+}
+
+std::string cryUrl(const Cry &cry)
+{
+   const char *folder = cry.kind == CryKind::Old ? kOldCriesFolder : kCurrentCriesFolder;
+   return std::string(kCriesUrl) + folder + cry.pokeApiName + ".ogg";
+}
+
+bool hasOldCry(const std::string &pokeApiName)
+{
+   const int number = std::atoi(pokeApiName.c_str());
+   return number <= kLastSpeciesWithOldCry ||
+          (number >= kFirstForm && number <= kLastFormWithOldCry);
 }
 
 bool readPokemon(std::string responseBody, PokemonDetail &detail, std::string &speciesUrl)

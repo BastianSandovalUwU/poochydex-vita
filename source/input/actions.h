@@ -18,6 +18,7 @@ enum class Action {
    Back,
    NextPicture,
    ToggleForms,
+   PlayCry,
    ToggleLanguage,
    Retry,
    OpenFilters,

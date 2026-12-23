@@ -49,6 +49,7 @@ Buttons, by their position on the GamePad except for ✕ and ○:
 | □ | Try again, clear the filters, other forms in the detail (after version 0.1.0) |
 | L / R | Page in the list, previous and next Pokémon in the detail. The Vita has no ZL and ZR, and no screen uses both pairs |
 | Start | Language |
+| Select | Cry, in the detail (after version 0.1.0) |
 
 There is only one set of button names, so `ButtonLayout` and the second text of `ButtonText` are not needed. "HOME: Exit" and the button of the TV leave the bottom bar, which gives room for bigger buttons.
 
@@ -313,3 +314,37 @@ The size of the cells depends on how many forms there are: from 2 to 6 in most c
 ### Still to check on the console
 
 - [ ] How long the models of the panel take to appear, and whether moving stays smooth meanwhile.
+
+## Cries
+
+Added on 2026-12-23, after version 0.1.0, here and in the Wii U version at the same time. The detail plays the same two cries as the web app.
+
+- **One button for both,** decided by the author: SELECT, or tapping the speaker of the card. The bottom bar has no room for another button. It plays the old cry, then the current one, and so on. The ones without an old cry repeat the current one.
+- **The current cry plays on its own when a Pokémon is shown,** asked for by the author on the same day; the web app only plays it with its buttons. It is immediate when the detail opens. When the Pokémon changes inside the detail, also from the evolutions or the forms, it waits 0.4 s (`CryPlayer::playSoon`), so that the ones that are only passed by are neither heard nor downloaded.
+- **The cry stops** when the Pokémon changes or when the detail is closed.
+- **The speaker is between the height and the weight,** and the types moved up 10 pixels to give it room. It turns yellow while it plays, and the text below says which cry it is, or why it does not play.
+- **The files are the ones of PokéAPI** (`cryUrl` in `api/pokeapi.cpp`), about 14 KB each. All the Pokémon and forms of the app have the current one. The old one exists up to #649 and for the forms 10001 to 10024 (`hasOldCry`).
+- **Their names lie:** all of them end in `.ogg`, but 78 are MP3 and 24 are WAV. `audio/sound_decoder` looks at the contents. SDL reads the WAV files, and two small decoders inside the repository read the others: stb_vorbis and dr_mp3, in `third_party/`. They need no package, and both repositories have the same ones.
+- **Downloaded when they are going to play,** and saved in `cries/`, so that they also play offline. After a failure, the same button connects again.
+- **SDL uses the main audio port, which should not stop the music of the system** (`audio/speaker`). The audio is opened with the first cry, so it does not delay the start of the app.
+
+### Checked in Vita3K (2026-12-23)
+
+The sound that SDL gives to the console was recorded and compared with the original files.
+
+| Check, with scripted buttons | Result |
+|------------------------------|--------|
+| Pikachu (MP3) and Groudon (Ogg), current and old | The same sound as the file |
+| Without a network: a saved cry, and one that is not saved | It plays, and "Sin red" |
+| Groudon, one of the heaviest: "Antiguo" and "Previous" next to "950.0 kg" | They fit |
+| Semaphores | 56 at most, and none refused |
+| The 1962 cries in Ogg and MP3, decoded on the Mac | All of them, from 0.2 to 3.8 s. The slowest takes 6 ms there |
+| The 24 cries in WAV | Only their headers: all have 16 bits and one channel, like the one of Heat Rotom, which was played in Cemu |
+| 236,000 damaged files, looking for undefined behavior and invalid memory accesses | No errors |
+| On its own: opening the detail and the next Pokémon | The current cry of each one, once |
+| Five Pokémon in a row | Only the last one is heard |
+
+### Still to check on the console
+
+- [ ] That it is heard without noise and at a good volume, on the speakers and with headphones.
+- [ ] That it still plays after the console sleeps, and that the music of the system goes on.

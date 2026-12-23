@@ -35,6 +35,8 @@ public:
               const SDL_FRect &area, gfx::TextAlignment alignment,
               SDL_Color textColor = kTextColor);
 
+   const char *labelOf(const Control &control, localization::Language language) const;
+
 private:
    struct Button {
       SDL_FRect touchArea;
