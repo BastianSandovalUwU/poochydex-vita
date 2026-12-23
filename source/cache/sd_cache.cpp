@@ -9,6 +9,7 @@ namespace {
 
 constexpr const char *kRootFolder = "ux0:data/poochydex";
 constexpr mode_t kFolderPermissions = 0777;
+constexpr const char *kUnfinishedSuffix = ".tmp";
 
 std::string absolutePath(const std::string &relativePath)
 {
@@ -43,12 +44,15 @@ bool readFile(const std::string &relativePath, std::string &contents)
 bool writeFile(const std::string &relativePath, const std::string &contents)
 {
    const std::string path = absolutePath(relativePath);
-   FILE *file = std::fopen(path.c_str(), "wb");
+   const std::string unfinishedPath = path + kUnfinishedSuffix;
+   FILE *file = std::fopen(unfinishedPath.c_str(), "wb");
    if (!file) return false;
 
    bool succeeded = std::fwrite(contents.data(), 1, contents.size(), file) == contents.size();
    succeeded = std::fclose(file) == 0 && succeeded;
-   if (!succeeded) std::remove(path.c_str());
+   // The app can be closed at any moment: the file only gets its name when it is complete.
+   succeeded = succeeded && std::rename(unfinishedPath.c_str(), path.c_str()) == 0;
+   if (!succeeded) std::remove(unfinishedPath.c_str());
    return succeeded;
 }
 

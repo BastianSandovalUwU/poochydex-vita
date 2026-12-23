@@ -8,11 +8,11 @@
 
 | Stage | Description | Status |
 |-------|-------------|--------|
-| 1 | HTTPS and JSON from all the hosts, also from several threads | ✅ Works in Vita3K, real hardware pending |
-| 2 | Code of the Wii U version | ✅ Works in Vita3K, real hardware pending |
-| 3 | Pokémon list: sizes and speed on the console | Sizes work in Vita3K, real hardware pending |
-| 4 | Detail, filters, and evolutions: the same | Works in Vita3K, real hardware pending |
-| 5 | Finish and release | Not started |
+| 1 | HTTPS and JSON from all the hosts, also from several threads | ✅ Done |
+| 2 | Code of the Wii U version | ✅ Works on a real PS Vita |
+| 3 | Pokémon list: sizes and speed on the console | Works in Vita3K, details on real hardware pending |
+| 4 | Detail, filters, and evolutions: the same | Works in Vita3K, details on real hardware pending |
+| 5 | Sleep, LiveArea, licenses, and release | Works in Vita3K, real hardware and release pending |
 
 | Control | In the list | In the filters | In the detail screen |
 |---------|-------------|----------------|----------------------|
@@ -24,7 +24,7 @@
 | □ | Try again after a connection error | Remove all the filters | Try again after a connection error |
 | START | Spanish / English | Spanish / English | Spanish / English |
 
-Everything can also be done with the touchscreen. The PS button closes the app.
+Everything can also be done with the touchscreen. The PS button goes to the LiveArea, where the app is closed by peeling off its page.
 
 ## Building
 
@@ -49,8 +49,8 @@ The result is `build/poochydex_vita.vpk`.
 
 The console needs an internet connection and the **correct date and time**: with a wrong date, the certificates are rejected.
 
-What the app saves is in `ux0:data/poochydex/`.
+What the app saves is in `ux0:data/poochydex/`. What was already opened also works without a connection.
 
 ## License
 
-[MIT](LICENSE) for the code of this project. The font is [M PLUS 1p](data/fonts/OFL.txt), under the SIL Open Font License, with a bigger ✕ (`tools/enlarge_cross.py`). Pokémon names and images belong to their owners.
+[MIT](LICENSE) for the code of this project. The font is [M PLUS 1p](data/fonts/OFL.txt), under the SIL Open Font License, with a bigger ✕ (`tools/enlarge_cross.py`). The licenses of the libraries inside the app are in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt), which is also in the package. Pokémon names and images, including the icon and the pictures of the LiveArea, belong to their owners.

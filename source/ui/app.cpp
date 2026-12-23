@@ -29,6 +29,13 @@ void App::update(input::Gamepad &gamepad, float elapsedSeconds)
    if (openView != previousView) gamepad.discardTouch();
 }
 
+void App::retry(input::Gamepad &gamepad)
+{
+   // The list only does it on its own while it is open.
+   if (catalog.status() == api::CatalogStatus::Failed) catalog.startLoading();
+   gamepad.press(input::Action::Retry);
+}
+
 void App::updateList(input::Gamepad &gamepad, float elapsedSeconds)
 {
    using input::Action;

@@ -23,6 +23,9 @@ public:
    void update(input::Gamepad &gamepad, float elapsedSeconds);
    void draw();
 
+   // Loads again what failed, as if the user asked for it.
+   void retry(input::Gamepad &gamepad);
+
 private:
    enum class View {
       List,

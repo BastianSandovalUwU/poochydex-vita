@@ -70,8 +70,8 @@ Found in the sources of VitaSDK and libcurl. Stage 1 already has the solutions o
 - **Slow HTTPS.** With the certificates in memory (`CURLOPT_CAINFO_BLOB`) curl reads the whole bundle again on every new connection. With a file (`CURLOPT_CAINFO`) it keeps it, but once per client. Solution: `net/certificates` reads them once and gives them to every connection.
 - **Limits of the kernel.** Vita3K does not have the ones of the console. OpenSSL used thousands of semaphores: see "First runs on the console".
 - **Speed.** The processor is slower. The 512x512 models are the heaviest part: there may have to be fewer image workers than the 4 of the GamePad.
-- **Suspension.** After waking up, the connections are broken. The app has to recover on its own.
-- **Closing.** The PS button closes the app without telling it, so a file can be left half written more often than on the Wii U. The images and the details already discard a broken file: check also the list and the forms.
+- **Suspension.** After waking up, the connections are broken. Solved in stage 5.
+- **Closing.** The console closes the app without telling it, so a file could be left half written more often than on the Wii U. Solved in stage 5.
 
 ## Font
 
@@ -79,13 +79,13 @@ It needs a free one, because the app cannot count on the system font. M PLUS 1p 
 
 ## Stages
 
-Each one ends with a `.vpk` that the author tests. For now it is mostly in Vita3K. The first run on a real PS Vita was on 2026-12-22: the app opened, but no download worked (see "First runs on the console"). What depends on the console stays open in each stage.
+Each one ends with a `.vpk` that the author tests. For now it is mostly in Vita3K. The first runs on a real PS Vita were on 2026-12-22. The app opened, but no download worked until the third one (see "First runs on the console"). What depends on the console stays open in each stage until the author checks it.
 
-- [ ] **Stage 1: minimal test.** A `.vpk` with only text that gets HTTPS and JSON from all the hosts, and then many icons from 4 threads at the same time. Works in Vita3K, also for the author, who asked to go on; only the console is missing. See "Stage 1".
-- [ ] **Stage 2: copy the code.** Works in Vita3K; only the console is missing. See "Stage 2". Bring the `source/` of Poochydex U without the second screen and the wireless controllers, and replace the parts of the table above. Remove `source/network_test/` and what `net/http` only has for it. **Done when** it builds without warnings and opens the list with its original sizes.
+- [x] **Stage 1: minimal test.** A `.vpk` with only text that gets HTTPS and JSON from all the hosts, and then many icons from 4 threads at the same time. It was only run in Vita3K, but the whole app downloads on the console now. See "Stage 1".
+- [x] **Stage 2: copy the code.** Works in Vita3K and on the console. See "Stage 2". Bring the `source/` of Poochydex U without the second screen and the wireless controllers, and replace the parts of the table above. Remove `source/network_test/` and what `net/http` only has for it. **Done when** it builds without warnings and opens the list with its original sizes.
 - [ ] **Stage 3: list.** The sizes work in Vita3K; the speed and the opinion of the author on the console are missing. See "Stage 3". The 6 columns, the sizes of the texts and the buttons, and the speed. The font, the sharp texts, the buttons, the touchscreen, and the cache are already there since stage 2. **Done when** the scroll keeps 60 fps on the console, with the icons on the memory card, and the author accepts the sizes.
 - [ ] **Stage 4: detail, filters, and evolutions.** Works in Vita3K; only the console is missing. See "Stage 4". The same, with the biggest families and the longest texts in both languages.
-- [ ] **Stage 5: finish.** Suspension, no network, LiveArea, list of licenses (OpenSSL, the font, and the other versions of the libraries), and release.
+- [ ] **Stage 5: finish.** Suspension, no network, LiveArea, list of licenses, and release. Everything but the release is done and works in Vita3K; the console is missing. See "Stage 5".
 
 ## To decide
 
@@ -134,7 +134,7 @@ On 2026-12-22 the author installed the app on a PS Vita. It opened and showed it
 1. First run: `error adding trust anchors from locations: CAfile: app0:cacert.pem CApath: none` (77).
 2. Second run, with the certificates embedded in the executable and read by the app: the spinner of the list never ended.
 
-**Cause, until the console confirms it: OpenSSL ran out of semaphores.** Each of its locks is a `pthread_rwlock_t`, which takes several semaphores of the kernel, and every certificate has several locks. The 113 certificates took more than 2100, and the whole app reached 3634. Vita3K has no limit. The one of the console was not found in any document. With a limit of 1000 added to a copy of the app, Vita3K shows both failures, with the same message in the first one. The second one was an endless loop of our own: without semaphores, OpenSSL fails without advancing in the text of the certificates.
+**Cause: OpenSSL ran out of semaphores.** Each of its locks is a `pthread_rwlock_t`, which takes several semaphores of the kernel, and every certificate has several locks. The 113 certificates took more than 2100, and the whole app reached 3634. Vita3K has no limit. The one of the console was not found in any document. With a limit of 1000 added to a copy of the app, Vita3K shows both failures, with the same message in the first one. The second one was an endless loop of our own: without semaphores, OpenSSL fails without advancing in the text of the certificates.
 
 What changed:
 
@@ -143,7 +143,7 @@ What changed:
 
 Checked in Vita3K: with a limit of 1000, the list, the details, the evolutions, and the shiny models load. With a limit of 400, the list loads. No semaphore is refused in either. The five hosts answer. A certificate that is expired, self-signed, from an unknown authority, or of another host is rejected. The locks were also tested on the Mac with 8 threads at the same time.
 
-- [ ] The downloads work on the console.
+- [x] The downloads work on the console, confirmed by the author on 2026-12-22 with this change.
 
 ## Stage 2
 
@@ -155,7 +155,7 @@ What was decided on the way:
 - **Touch:** only the front panel, and only one finger. When it lifts, another one that is still on the screen starts a new touch, so the list does not jump.
 - **Buttons:** L and R change the page in the list and the Pokémon in the detail. `ButtonLayout` and `ButtonText` do not exist here.
 - **Startup errors** are shown in a dialog of the system.
-- **The main loop never ends,** because the PS button closes the app without telling it.
+- **The main loop never ends,** because the console closes the app without telling it.
 
 ### Checked in Vita3K (2026-12-22)
 
@@ -217,3 +217,43 @@ With scripted buttons and touches: Pikachu with its shiny model, a swipe to the 
 
 - [ ] The texts of the detail and of the evolutions can be read without effort, also the smallest ones.
 - [ ] How long a 512x512 model takes to appear, and whether the change of Pokémon stutters meanwhile.
+
+## Stage 5
+
+On 2026-12-22:
+
+- **Suspension.** The console does not tell the app that it slept, nor that it was in the LiveArea. `network::update()` compares the clock of the console between two frames: with a gap of more than 2 seconds, it takes the connection as lost, the same as when the system says so. `net/http` then closes what was open, cuts the request in progress, waits up to 10 seconds for the Wi-Fi, and makes it again.
+- **Without a network.** When the connection comes back, the app loads again what failed, as if the user pressed □.
+- **Saved files.** `cache::writeFile` writes a `.tmp` file and gives it its name when it is complete, so closing the app never leaves a broken one.
+- **Battery.** SDL kept the console awake as long as the app was open. Now the screen turns off with the settings of the system.
+- **LiveArea.** `pic0.png` (960x544) while the app loads, and `bg.png` (840x500) and `startup.png` (280x158) in its page, with the design of the splash screens of the Wii U. They need those sizes and a palette of 256 colors, like the ones in the samples of VitaSDK. Vita3K does not check it.
+- **Licenses.** `THIRD_PARTY_LICENSES.txt`, also inside the package as `licenses.txt`. It only has what the linker puts in the executable: HarfBuzz and libjpeg-turbo are not in it. `pthread-embedded` is LGPL: the source code and the way to build the app have to stay public.
+- **Version** 0.1.0, which is `00.10` for the console.
+
+### Checked in Vita3K (2026-12-22)
+
+Vita3K cannot sleep, so a copy of the app stopped its main loop for 4 seconds, had no network for 2 or 3 more, and left the open connections without an answer:
+
+| Case | Before | Now |
+|------|--------|-----|
+| Open a Pokémon right after waking up | "No internet connection" until □ is pressed | Loads when the network comes back |
+| Sleep during a download | Still loading 6 seconds after the network came back | Loads |
+| Open the app, or a Pokémon, without a network that comes back later | □ had to be pressed (not run, seen in the code) | Loads on its own |
+
+Vita3K was also closed by force three times while the icons were being saved: none of the 107 files was broken. The five hosts answer with a limit of 1000 semaphores, the wrong certificates are rejected, and the list, the detail, the evolutions, and the shiny models keep 60 fps, also after the sleep.
+
+### Still to check on the console
+
+- [ ] The package installs, and the three pictures of the LiveArea look right.
+- [ ] After sleeping for some minutes, and after going to the LiveArea and back, a new Pokémon loads without pressing □.
+- [ ] The screen turns off on its own.
+- [ ] The scroll and the change of Pokémon are smooth. If not, try fewer image workers (`kImageWorkers` in `main.cpp`) or the processor at 444 MHz.
+
+### Release
+
+Prepared, and published by the author when the checks above are done:
+
+- Files: `poochydex_vita.vpk`, always with the same name, and `THIRD_PARTY_LICENSES.txt`.
+- Keep the executable with symbols of each release (`build/poochydex_vita`), needed to read the addresses of a crash.
+- The title ID cannot change afterwards.
+- The next versions have to raise `VITA_VERSION` in `CMakeLists.txt` and `kUserAgent` in `source/net/http.cpp`.

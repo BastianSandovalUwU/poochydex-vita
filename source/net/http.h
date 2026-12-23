@@ -28,11 +28,18 @@ public:
    Client(const Client &) = delete;
    Client &operator=(const Client &) = delete;
 
-   // Blocking: call only from a worker thread, never from the main loop.
+   // Blocking: call only from a worker thread, never from the main loop. A request that was cut
+   // because the console slept is made again on its own.
    Response get(const std::string &url);
 
 private:
-   CURL *curl;
+   void open();
+   Response request(const std::string &url);
+   static int isCancelled(void *client, curl_off_t, curl_off_t, curl_off_t, curl_off_t);
+
+   CURL *curl = nullptr;
+   // The one of network::lossCount() when the connections were opened.
+   int knownLossCount = 0;
    char errorDetail[CURL_ERROR_SIZE] = {0};
 };
 

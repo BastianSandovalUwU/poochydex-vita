@@ -13,7 +13,7 @@ Native PS Vita port of Poochydex, with the design of the Wii U version (Poochyde
   cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake
   cmake --build build -j 8
   ```
-  Output: `build/poochydex_vita.vpk`. The user tests it in Vita3K for now, and later on a real PS Vita: do not write down anything as checked on the console until the user says so.
+  Output: `build/poochydex_vita.vpk`. The user tests it on a real PS Vita, and in Vita3K: do not write down anything as checked on the console until the user says so.
 - Try it before in Vita3K: `/Applications/Vita3K.app/Contents/MacOS/Vita3K --frontend sdl build/poochydex_vita.vpk`. The files of the app are in `~/Library/Application Support/Vita3K/Vita3K/fs/ux0/data/poochydex/`. It only closes with `kill -9`.
 - Work in stages: analyze, propose a plan, agree on where to start, and only then write code.
 - The user handles git: do not commit, push, or switch branches.
@@ -57,5 +57,7 @@ The same as in Poochydex U:
 - **Certificates are embedded in the executable** (`data/cacert.S`) and read once by `net/certificates`, which all the connections share: `CURLOPT_CAINFO` and `CURLOPT_CAINFO_BLOB` read them again for each client or connection. After changing it, check that a wrong certificate is still rejected (https://badssl.com).
 - Jansson is built inside the project: the one of VitaSDK is position-independent code and `vita-elf-create` rejects it.
 - The path of the project cannot have spaces: the macros of VitaSDK split their arguments with them.
-- The PS button closes the app without telling it: do not count on any code at the exit.
+- **The console does not tell the app that it slept or that it is being closed.** Do not count on any code at the exit, and save files only with `cache::writeFile`, which never leaves one half written. `network::update()` notices the sleep, and `net/http` makes the lost request again: do not keep a connection open anywhere else.
+- **The pictures in `assets/sce_sys/`** need their exact size and a palette of 256 colors without interlacing. The console can refuse to install the package, and Vita3K does not check it.
+- **`THIRD_PARTY_LICENSES.txt`** goes in the package and in each release: update it when a library changes.
 - The title ID (`PDEX00001`) cannot change after the first release.

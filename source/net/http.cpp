@@ -7,6 +7,7 @@
 
 #include "net/certificates.h"
 #include "net/host_addresses.h"
+#include "net/network.h"
 
 namespace http {
 
@@ -26,11 +27,6 @@ size_t appendToBody(char *data, size_t itemSize, size_t itemCount, void *bodyPoi
    size_t byteCount = itemSize * itemCount;
    static_cast<std::string *>(bodyPointer)->append(data, byteCount);
    return byteCount;
-}
-
-int cancelIfAbortRequested(void *, curl_off_t, curl_off_t, curl_off_t, curl_off_t)
-{
-   return abortRequested.load() ? 1 : 0;
 }
 
 CURLcode useTrustedStore(CURL *, void *sslContext, void *store)
@@ -69,8 +65,21 @@ void requestAbort()
 }
 
 Client::Client()
-   : curl(curl_easy_init())
 {
+   open();
+}
+
+Client::~Client()
+{
+   curl_easy_cleanup(curl);
+}
+
+// Also closes the connections that were open.
+void Client::open()
+{
+   curl_easy_cleanup(curl);
+   knownLossCount = network::lossCount();
+   curl = curl_easy_init();
    if (!curl) return;
 
    curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, errorDetail);
@@ -88,15 +97,28 @@ Client::Client()
    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, appendToBody);
    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
-   curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, cancelIfAbortRequested);
+   curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, isCancelled);
+   curl_easy_setopt(curl, CURLOPT_XFERINFODATA, this);
 }
 
-Client::~Client()
+// Without it, a connection that died while the console slept would take the whole timeout.
+int Client::isCancelled(void *client, curl_off_t, curl_off_t, curl_off_t, curl_off_t)
 {
-   curl_easy_cleanup(curl);
+   const int knownLossCount = static_cast<Client *>(client)->knownLossCount;
+   return abortRequested || network::lossCount() != knownLossCount ? 1 : 0;
 }
 
 Response Client::get(const std::string &url)
+{
+   while (true) {
+      if (network::lossCount() != knownLossCount) open();
+      Response response = request(url);
+      const bool wasCut = !response.completed && network::lossCount() != knownLossCount;
+      if (!wasCut || abortRequested || !network::waitForConnection()) return response;
+   }
+}
+
+Response Client::request(const std::string &url)
 {
    Response response;
    if (!curl) {

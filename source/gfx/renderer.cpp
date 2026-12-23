@@ -89,6 +89,8 @@ Renderer::~Renderer()
 bool Renderer::initialize()
 {
    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
+   // Without it, SDL keeps the console awake as long as the app is open.
+   SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "1");
    if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) return false;
 
    window =

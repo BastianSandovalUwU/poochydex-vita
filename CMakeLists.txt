@@ -11,7 +11,8 @@ endif()
 set(VITA_APP_NAME "Poochydex Vita")
 # It identifies the app on the console: with another one, an update would be another app.
 set(VITA_TITLEID "PDEX00001")
-set(VITA_VERSION "00.01")
+# Version 0.1.0: the console only has room for two numbers.
+set(VITA_VERSION "00.10")
 
 add_executable(${PROJECT_NAME})
 
@@ -81,6 +82,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 	jansson
 	SceNet_stub
 	SceNetCtl_stub
+	SceRtc_stub
 	SceSysmodule_stub
 	SceCtrl_stub
 	SceTouch_stub
@@ -149,5 +151,10 @@ vita_create_vpk(${PROJECT_NAME}.vpk ${VITA_TITLEID} ${PROJECT_NAME}.self
 	VERSION ${VITA_VERSION}
 	NAME ${VITA_APP_NAME}
 	FILE assets/sce_sys/icon0.png sce_sys/icon0.png
+	FILE assets/sce_sys/pic0.png sce_sys/pic0.png
+	FILE assets/sce_sys/livearea/contents/bg.png sce_sys/livearea/contents/bg.png
+	FILE assets/sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/startup.png
+	FILE assets/sce_sys/livearea/contents/template.xml sce_sys/livearea/contents/template.xml
 	FILE data/fonts/MPLUS1p-Medium.ttf font.ttf
+	FILE THIRD_PARTY_LICENSES.txt licenses.txt
 )

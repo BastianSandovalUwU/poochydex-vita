@@ -21,7 +21,7 @@ void discardSdlEvents()
    while (SDL_PollEvent(&event)) {}
 }
 
-// It never ends: the PS button closes the app without telling it.
+// It never ends: the console closes the app without telling it.
 [[noreturn]] void runMainLoop(gfx::Renderer &renderer)
 {
    gfx::TextureLoader textures(renderer, kImageWorkers);
@@ -38,6 +38,7 @@ void discardSdlEvents()
       previousMilliseconds = currentMilliseconds;
 
       gamepad.update(elapsedSeconds);
+      if (network::update()) app.retry(gamepad);
       app.update(gamepad, elapsedSeconds);
 
       renderer.beginFrame(ui::kBackgroundColor);
